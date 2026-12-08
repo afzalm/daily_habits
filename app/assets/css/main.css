@@ -857,14 +857,49 @@ body {
   color: var(--color-muted);
 }
 
-/* PWA Install Banner */
-.pwa-banner {
-  background: var(--grain), var(--color-sugar);
+/* PWA Install Overlay Modal */
+.pwa-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md);
+  background: var(--color-overlay-dark);
+}
+
+.pwa-modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  background: var(--grain), var(--color-card);
   border: var(--rule-hair) solid var(--color-rule);
   border-radius: var(--radius-card);
-  padding: var(--space-md) var(--space-lg);
-  margin-bottom: var(--space-lg);
+  padding: var(--space-lg);
   box-shadow: var(--shadow-card);
+}
+
+.pwa-modal-close {
+  position: absolute;
+  top: var(--space-sm);
+  right: var(--space-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  border: var(--rule-hair) solid var(--color-rule);
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pwa-modal-close:hover {
+  background: var(--color-paper-3);
 }
 
 /* Native-feel Mobile Bottom Tab Bar */

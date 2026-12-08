@@ -11,7 +11,7 @@ const route = useRoute()
 const { plan, toggleTheme } = useKhatamStore()
 const { hijri, nextPrayer } = usePrayerAndHijri()
 const { ensureIndexLoaded } = useQuranBundle()
-const { canPromptNative, isIos, showInstallBanner, installApp, dismissBanner } = usePwaInstall()
+const { canPromptNative, isIos, showInstallBanner, showManualSteps, installApp, dismissBanner } = usePwaInstall()
 const { trackEvent, trackPageView } = useAnalytics()
 
 onMounted(() => {
@@ -109,29 +109,48 @@ function onToggleTheme() {
       </nav>
     </header>
 
-    <!-- PWA Install Prompt Banner -->
-    <aside v-if="showInstallBanner" class="pwa-banner row-between" aria-label="Install app">
-      <div class="stack" style="gap: var(--space-3xs);">
-        <strong>Install Khatam &amp; Wird on your phone</strong>
-        <p v-if="canPromptNative" class="muted">
-          Read the full Mushaf, track your Khatam, and check prayer times offline like a native app.
-        </p>
-        <p v-else-if="isIos" class="muted">
-          Tap the Share button (⎋) in your browser, then choose <strong>Add to Home Screen</strong> for full-screen offline access.
-        </p>
-        <p v-else class="muted">
-          Open your browser menu (⋮) and tap <strong>Install app</strong> or <strong>Add to Home screen</strong> for offline access.
-        </p>
-      </div>
-      <div class="row">
-        <button v-if="canPromptNative" type="button" class="btn btn-primary btn-sm" @click="installApp">
-          Install
+    <!-- 3-Second Delayed PWA Install Overlay Modal -->
+    <div
+      v-if="showInstallBanner"
+      class="pwa-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pwa-install-title"
+      @click.self="dismissBanner"
+    >
+      <div class="pwa-modal-card stack">
+        <button
+          type="button"
+          class="pwa-modal-close"
+          aria-label="Close install prompt"
+          @click="dismissBanner"
+        >
+          ×
         </button>
-        <button type="button" class="btn btn-sm" @click="dismissBanner">
-          Later
-        </button>
+
+        <div class="stack" style="gap: var(--space-xs); padding-right: var(--space-xl);">
+          <h2 id="pwa-install-title" style="font-size: var(--text-title);">Install Khatam &amp; Wird</h2>
+          <p class="muted">
+            Add to your home screen for full-screen offline Mushaf reading, Adhkār audio, and prayer times.
+          </p>
+        </div>
+
+        <p v-if="showManualSteps" class="card-muted" style="font-size: var(--text-sm);">
+          <template v-if="isIos">
+            Tap the <strong>Share (⎋)</strong> button at the bottom of Safari, then select <strong>Add to Home Screen</strong>.
+          </template>
+          <template v-else>
+            Open your browser menu (<strong>⋮</strong>) and tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.
+          </template>
+        </p>
+
+        <div class="row">
+          <button type="button" class="btn btn-primary" style="width: 100%;" @click="installApp">
+            Install
+          </button>
+        </div>
       </div>
-    </aside>
+    </div>
 
     <main>
       <NuxtPage />

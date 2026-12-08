@@ -21,7 +21,9 @@ const deferredPrompt = ref<BeforeInstallPromptEvent | null>(null)
 const isStandalone = ref(false)
 const isMobile = ref(false)
 const isIos = ref(false)
+const delayElapsed = ref(false)
 const dismissedThisVisit = ref(false)
+const showManualSteps = ref(false)
 const installedJustNow = ref(false)
 const usageStats = ref<AppUsageStats>({
   installed: false,
@@ -32,6 +34,7 @@ const usageStats = ref<AppUsageStats>({
   lastOpenedAt: '',
 })
 let sessionRecorded = false
+let delayTimer: ReturnType<typeof setTimeout> | null = null
 
 function loadUsage(): AppUsageStats {
   if (typeof window === 'undefined') return usageStats.value
@@ -101,12 +104,17 @@ export function usePwaInstall() {
         standaloneSessions: nextStandalone,
         lastOpenedAt: nowIso,
       })
+    }
 
-      if (!isStandalone.value && isMobile.value) {
-        trackEvent('pwa_install_prompt_shown', {
-          platform: isIos.value ? 'ios' : 'android_or_mobile',
-        })
-      }
+    if (!isStandalone.value && !delayTimer) {
+      delayTimer = setTimeout(() => {
+        delayElapsed.value = true
+        if (!dismissedThisVisit.value && (isMobile.value || Boolean(deferredPrompt.value))) {
+          trackEvent('pwa_install_prompt_shown', {
+            platform: isIos.value ? 'ios' : isMobile.value ? 'android_or_mobile' : 'desktop',
+          })
+        }
+      }, 3000)
     }
 
     window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt)
@@ -115,39 +123,48 @@ export function usePwaInstall() {
 
   onBeforeUnmount(() => {
     if (typeof window === 'undefined') return
+    if (delayTimer) {
+      clearTimeout(delayTimer)
+      delayTimer = null
+    }
     window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt)
     window.removeEventListener('appinstalled', onAppInstalled)
   })
 
   const canPromptNative = computed(() => Boolean(deferredPrompt.value) && !isStandalone.value)
 
-  // Always show on mobile if not running as an installed app (and also on desktop when native prompt is ready)
+  // Appears 3 seconds after load on mobile (or desktop when native prompt is ready) if not installed
   const showInstallBanner = computed(() => {
-    if (isStandalone.value || dismissedThisVisit.value) return false
+    if (isStandalone.value || dismissedThisVisit.value || !delayElapsed.value) return false
     return isMobile.value || canPromptNative.value
   })
 
   async function installApp() {
     trackEvent('pwa_install_clicked', { native_prompt: canPromptNative.value })
-    if (!deferredPrompt.value) return
-    await deferredPrompt.value.prompt()
-    const choice = await deferredPrompt.value.userChoice
-    if (choice.outcome === 'accepted') {
-      installedJustNow.value = true
-      const current = loadUsage()
-      saveUsage({
-        installed: true,
-        installedAt: current.installedAt || new Date().toISOString(),
-        installCount: (current.installCount || 0) + 1,
-      })
-      trackEvent('pwa_installed', { source: 'native_prompt' })
+    if (deferredPrompt.value) {
+      await deferredPrompt.value.prompt()
+      const choice = await deferredPrompt.value.userChoice
+      if (choice.outcome === 'accepted') {
+        installedJustNow.value = true
+        const current = loadUsage()
+        saveUsage({
+          installed: true,
+          installedAt: current.installedAt || new Date().toISOString(),
+          installCount: (current.installCount || 0) + 1,
+        })
+        trackEvent('pwa_installed', { source: 'native_prompt' })
+      }
+      deferredPrompt.value = null
+      return
     }
-    deferredPrompt.value = null
+    // Fallback when browser hasn't provided a native prompt (e.g. iOS Safari or Android in-app/Firefox)
+    showManualSteps.value = true
   }
 
   function dismissBanner() {
     // Only hides for the current visit so next open prompts again if still not installed
     dismissedThisVisit.value = true
+    showManualSteps.value = false
     trackEvent('pwa_install_dismissed')
   }
 
@@ -157,6 +174,7 @@ export function usePwaInstall() {
     isIos,
     canPromptNative,
     showInstallBanner,
+    showManualSteps,
     installedJustNow,
     usageStats,
     installApp,
