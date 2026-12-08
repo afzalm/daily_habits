@@ -1,0 +1,10 @@
+node_modules
+.nuxt
+.output
+.nitro
+.cache
+dist
+.DS_Store
+*.log
+public/ort
+public/tilawa

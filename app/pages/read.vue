@@ -1,0 +1,786 @@
+<script setup lang="ts">
+import { ref, computed, watch, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useKhatamStore, TOTAL_MUSHAF_PAGES } from '~/composables/useKhatamStore'
+import { useQuranBundle, type MushafPageGroup } from '~/composables/useQuranBundle'
+import { useQariAudio, RECITERS } from '~/composables/useQariAudio'
+import { useDhikrAudio } from '~/composables/useDhikrAudio'
+import { useVoiceFollow } from '~/composables/useVoiceFollow'
+import { KHATAM_DUA } from '~/data/adhkar'
+import type {
+  CompactVerse,
+  CompactWordTuple,
+  MushafFont,
+  MushafStyle,
+  QuranScript,
+  ReadingMode,
+} from '~/types/khatam'
+
+const route = useRoute()
+const router = useRouter()
+
+const {
+  plan,
+  todaySliceStart,
+  todaySliceEnd,
+  updatePlan,
+  markPagesComplete,
+  setBookmarkPage,
+} = useKhatamStore()
+
+const {
+  loading,
+  error,
+  chapters,
+  ensureIndexLoaded,
+  loadPageRange,
+  getChapter,
+  describeRange,
+} = useQuranBundle()
+
+const {
+  isPlaying,
+  isPlayingWord,
+  currentVerseKey,
+  audioError,
+  playbackRate,
+  playVerses,
+  playWordAudio,
+  stop: stopAudio,
+  stopWord,
+} = useQariAudio()
+
+const {
+  playingId: dhikrPlayingId,
+  hasAudio: hasDhikrAudio,
+  togglePlay: toggleDhikrAudio,
+} = useDhikrAudio()
+
+const {
+  isListening,
+  statusText: voiceStatus,
+  matchedVerseKey,
+  micError,
+  start: startVoice,
+  stop: stopVoice,
+} = useVoiceFollow()
+
+interface SelectedWordState {
+  verseKey: string
+  surah: number
+  ayah: number
+  position: number
+  uthmani: string
+  indopak: string
+  meaning: string
+  transliteration: string
+}
+
+const MUSHAF_STYLES: Array<{ id: MushafStyle; label: string }> = [
+  { id: 'madani', label: 'Madani Paper' },
+  { id: 'parchment', label: 'Classic Parchment' },
+  { id: 'indopak', label: 'IndoPak Framed' },
+  { id: 'night', label: 'Night Sanctuary' },
+]
+
+const MUSHAF_FONTS: Array<{ id: MushafFont; label: string }> = [
+  { id: 'scheherazade', label: 'Scheherazade New (Default)' },
+  { id: 'uthmani', label: 'KFGQPC Uthmanic Hafs (Madani)' },
+  { id: 'indopak', label: 'IndoPak Nastaleeq (15-Line)' },
+  { id: 'amiri-quran', label: 'Amiri Quran' },
+  { id: 'noto-naskh', label: 'Noto Naskh Arabic' },
+]
+
+const ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩']
+function toArabicDigits(n: number): string {
+  return String(n).replace(/\d/g, (d) => ARABIC_DIGITS[Number(d)] || d)
+}
+
+const startPage = ref(1)
+const pageCount = ref(1)
+const pageGroups = ref<MushafPageGroup[]>([])
+const completionNotice = ref<string | null>(null)
+const activeDrawer = ref<'none' | 'jump' | 'style' | 'audio'>('none')
+const selectedWord = ref<SelectedWordState | null>(null)
+const searchQuery = ref('')
+
+interface QuickJumpItem {
+  id: string
+  label: string
+  meta: string
+  page: number
+  count?: number
+  hash?: string
+}
+
+const searchResults = computed<QuickJumpItem[]>(() => {
+  const q = searchQuery.value.trim().toLowerCase()
+  if (!q) return []
+  const items: QuickJumpItem[] = []
+
+  if (
+    'dua khatm al-quran khatam completion supplication an-nas nas'.includes(q) ||
+    q.includes('dua') ||
+    q.includes('khatam') ||
+    q.includes('khatm')
+  ) {
+    items.push({
+      id: 'dua-khatam',
+      label: KHATAM_DUA.title,
+      meta: 'After Sūrah An-Nās (Page 604)',
+      page: TOTAL_MUSHAF_PAGES,
+      count: 1,
+      hash: '#dua-khatam',
+    })
+  }
+
+  const pageMatch = q.match(/^(?:page\s*|p\s*)?(\d{1,3})$/)
+  if (pageMatch) {
+    const pNum = Number(pageMatch[1])
+    if (pNum >= 1 && pNum <= TOTAL_MUSHAF_PAGES) {
+      items.push({
+        id: `page-${pNum}`,
+        label: `Mushaf Page ${pNum}`,
+        meta: 'Jump to page',
+        page: pNum,
+      })
+    }
+  }
+
+  for (const ch of chapters.value) {
+    if (
+      ch.nameSimple.toLowerCase().includes(q) ||
+      ch.translatedName.toLowerCase().includes(q) ||
+      String(ch.id) === q
+    ) {
+      items.push({
+        id: `surah-${ch.id}`,
+        label: `${ch.id}. ${ch.nameSimple}`,
+        meta: `Page ${ch.pages[0]}`,
+        page: ch.pages[0],
+      })
+      if (items.length >= 6) break
+    }
+  }
+
+  return items
+})
+
+const endPage = computed(() => Math.min(TOTAL_MUSHAF_PAGES, startPage.value + pageCount.value - 1))
+const rangeInfo = computed(() => describeRange(startPage.value, endPage.value))
+const allVerses = computed<CompactVerse[]>(() => pageGroups.value.flatMap((g) => g.verses))
+const activeHighlightKey = computed(() =>
+  plan.value.readingMode === 'listen'
+    ? currentVerseKey.value
+    : plan.value.readingMode === 'voice'
+      ? matchedVerseKey.value
+      : null
+)
+
+const mushafSheetClass = computed(() => {
+  if (plan.value.mushafStyle === 'parchment') return 'mushaf-sheet--parchment'
+  if (plan.value.mushafStyle === 'indopak') return 'mushaf-sheet--indopak'
+  if (plan.value.mushafStyle === 'night') return 'mushaf-sheet--night'
+  return ''
+})
+
+const mushafFontClass = computed(() => `mushaf-font--${plan.value.mushafFont || 'scheherazade'}`)
+
+function wordDisplayText(tuple: CompactWordTuple): string {
+  return plan.value.script === 'indopak' ? tuple[1] || tuple[0] : tuple[0]
+}
+
+function pageHeaderSurah(group: MushafPageGroup): string {
+  const firstVerse = group.verses[0]
+  if (!firstVerse) return ''
+  const ch = getChapter(firstVerse.s)
+  return ch ? `سورة ${ch.nameArabic}` : ''
+}
+
+function toggleDrawer(name: 'jump' | 'style' | 'audio') {
+  activeDrawer.value = activeDrawer.value === name ? 'none' : name
+}
+
+function openSearchResult(item: QuickJumpItem) {
+  searchQuery.value = ''
+  activeDrawer.value = 'none'
+  router.replace({
+    query: { page: String(item.page), count: String(item.count ?? pageCount.value) },
+    hash: item.hash || '',
+  })
+  if (item.hash) {
+    setTimeout(() => {
+      document.getElementById('dua-khatam')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 180)
+  }
+}
+
+async function loadCurrentSlice() {
+  stopAudio()
+  stopWord()
+  stopVoice()
+  selectedWord.value = null
+  pageGroups.value = await loadPageRange(startPage.value, endPage.value)
+}
+
+function syncFromRoute() {
+  const qPage = Number(route.query.page)
+  const qCount = Number(route.query.count)
+  if (Number.isFinite(qPage) && qPage >= 1 && qPage <= TOTAL_MUSHAF_PAGES) {
+    startPage.value = Math.floor(qPage)
+  } else {
+    startPage.value = todaySliceStart.value
+  }
+  if (Number.isFinite(qCount) && qCount >= 1 && qCount <= 20) {
+    pageCount.value = Math.floor(qCount)
+  } else {
+    // Default to a single printed Mushaf page at a time so it feels like turning real pages
+    pageCount.value = 1
+  }
+}
+
+onMounted(async () => {
+  await ensureIndexLoaded()
+  syncFromRoute()
+  await loadCurrentSlice()
+  if (route.hash === '#dua-khatam') {
+    setTimeout(() => {
+      document.getElementById('dua-khatam')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 150)
+  }
+})
+
+watch(
+  () => [route.query.page, route.query.count],
+  async () => {
+    syncFromRoute()
+    await loadCurrentSlice()
+  }
+)
+
+function goToPage(page: number, count = pageCount.value) {
+  const safe = Math.min(TOTAL_MUSHAF_PAGES, Math.max(1, page))
+  completionNotice.value = null
+  router.replace({ query: { page: String(safe), count: String(count) } })
+}
+
+function onSelectSurah(e: Event) {
+  const surahId = Number((e.target as HTMLSelectElement).value)
+  const ch = getChapter(surahId)
+  if (ch) {
+    activeDrawer.value = 'none'
+    goToPage(ch.pages[0], pageCount.value)
+  }
+}
+
+function onSelectJuz(e: Event) {
+  const juzNum = Number((e.target as HTMLSelectElement).value)
+  const approxPage = juzNum === 1 ? 1 : Math.min(TOTAL_MUSHAF_PAGES, (juzNum - 1) * 20 + 2)
+  activeDrawer.value = 'none'
+  goToPage(approxPage, pageCount.value)
+}
+
+function setMode(mode: ReadingMode) {
+  stopAudio()
+  stopVoice()
+  updatePlan({ readingMode: mode })
+}
+
+function setScript(script: QuranScript) {
+  updatePlan({ script })
+}
+
+function setMushafStyle(style: MushafStyle) {
+  if (style === 'indopak') {
+    updatePlan({ mushafStyle: style, script: 'indopak' })
+  } else {
+    updatePlan({ mushafStyle: style })
+  }
+}
+
+function adjustFont(delta: number) {
+  const next = Math.min(2.6, Math.max(1.4, Number((plan.value.arabicFontRem + delta).toFixed(2))))
+  updatePlan({ arabicFontRem: next })
+}
+
+function toggleListen(fromIndex = 0) {
+  if (isPlaying.value && fromIndex === 0) {
+    stopAudio()
+    return
+  }
+  playVerses(plan.value.reciterId, allVerses.value, fromIndex)
+}
+
+function onWordTap(verse: CompactVerse, wordIndex: number, tuple: CompactWordTuple) {
+  const position = wordIndex + 1
+  selectedWord.value = {
+    verseKey: verse.k,
+    surah: verse.s,
+    ayah: verse.a,
+    position,
+    uthmani: tuple[0],
+    indopak: tuple[1] || tuple[0],
+    meaning: tuple[2] || 'Meaning unavailable',
+    transliteration: tuple[3] || '',
+  }
+  playWordAudio(verse.s, verse.a, position)
+}
+
+function replaySelectedWord() {
+  if (!selectedWord.value) return
+  playWordAudio(selectedWord.value.surah, selectedWord.value.ayah, selectedWord.value.position)
+}
+
+function playFromAyah(verse: CompactVerse) {
+  const idx = allVerses.value.findIndex((v) => v.k === verse.k)
+  if (idx >= 0) {
+    updatePlan({ readingMode: 'listen' })
+    activeDrawer.value = 'audio'
+    toggleListen(idx)
+  }
+}
+
+function toggleVoice() {
+  if (isListening.value) {
+    stopVoice()
+  } else {
+    startVoice(allVerses.value)
+  }
+}
+
+function markPortionAndContinue() {
+  const count = endPage.value - startPage.value + 1
+  if (startPage.value !== plan.value.currentPage) {
+    setBookmarkPage(startPage.value)
+  }
+  markPagesComplete(count)
+  completionNotice.value = `Marked ${rangeInfo.value.pagesLabel} complete.`
+  if (endPage.value < TOTAL_MUSHAF_PAGES) {
+    goToPage(endPage.value + 1, pageCount.value)
+  } else {
+    router.push('/')
+  }
+}
+</script>
+
+<template>
+  <div class="stack">
+    <!-- Whisper-Quiet Compact Mushaf Control Strip -->
+    <div class="mushaf-toolbar">
+      <div class="mushaf-strip">
+        <div class="row" style="gap: var(--space-xs);">
+          <span class="badge badge-accent">{{ rangeInfo.juzLabel }}</span>
+          <span class="badge num">{{ rangeInfo.pagesLabel }}</span>
+        </div>
+
+        <div class="row" style="gap: var(--space-2xs);">
+          <button
+            type="button"
+            class="btn btn-sm"
+            :class="{ 'btn-mint': activeDrawer === 'jump' }"
+            @click="toggleDrawer('jump')"
+          >
+            Index
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm"
+            :class="{ 'btn-mint': activeDrawer === 'audio' || isPlaying || isListening }"
+            @click="toggleDrawer('audio')"
+          >
+            Audio
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm"
+            :class="{ 'btn-mint': activeDrawer === 'style' }"
+            @click="toggleDrawer('style')"
+          >
+            Style
+          </button>
+          <button type="button" class="btn btn-sm" aria-label="Decrease Arabic font size" @click="adjustFont(-0.15)">
+            A-
+          </button>
+          <button type="button" class="btn btn-sm" aria-label="Increase Arabic font size" @click="adjustFont(0.15)">
+            A+
+          </button>
+        </div>
+      </div>
+
+      <!-- Expandable Drawer: Search, Surah & Juz Index -->
+      <section v-if="activeDrawer === 'jump'" class="card-muted stack">
+        <label class="visually-hidden" for="mushaf-search">Search Surah, page, or Duʿāʾ Khatm al-Qurʾān</label>
+        <input
+          id="mushaf-search"
+          v-model="searchQuery"
+          type="search"
+          class="input"
+          placeholder="Search Surah, page number, or Duʿāʾ Khatm al-Qurʾān…"
+        />
+        <div v-if="searchResults.length" class="row">
+          <button
+            v-for="item in searchResults"
+            :key="item.id"
+            type="button"
+            class="btn btn-sm"
+            :class="{ 'btn-primary': item.id === 'dua-khatam' }"
+            @click="openSearchResult(item)"
+          >
+            {{ item.label }} ({{ item.meta }})
+          </button>
+        </div>
+
+        <div class="row">
+          <label class="visually-hidden" for="jump-surah">Jump to Surah</label>
+          <select id="jump-surah" class="select" @change="onSelectSurah">
+            <option value="">Jump to Surah</option>
+            <option v-for="c in chapters" :key="c.id" :value="c.id">
+              {{ c.id }}. {{ c.nameSimple }}
+            </option>
+          </select>
+
+          <label class="visually-hidden" for="jump-juz">Jump to Juz</label>
+          <select id="jump-juz" class="select" @change="onSelectJuz">
+            <option value="">Jump to Juz</option>
+            <option v-for="n in 30" :key="n" :value="n">Juz {{ n }}</option>
+          </select>
+
+          <label class="visually-hidden" for="slice-size">Pages per view</label>
+          <select
+            id="slice-size"
+            class="select"
+            :value="pageCount"
+            @change="goToPage(startPage, Number(($event.target as HTMLSelectElement).value))"
+          >
+            <option :value="1">1 page (Book view)</option>
+            <option :value="2">2 pages</option>
+            <option :value="4">4 pages</option>
+            <option :value="5">5 pages</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Expandable Drawer: Audio & Voice Follow -->
+      <section v-if="activeDrawer === 'audio'" class="card-muted stack">
+        <div class="segmented" role="tablist" aria-label="Reading mode">
+          <button
+            type="button"
+            role="tab"
+            class="seg-btn"
+            :class="{ 'seg-btn--active': plan.readingMode === 'calm' }"
+            :aria-selected="plan.readingMode === 'calm'"
+            @click="setMode('calm')"
+          >
+            Calm Read
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="seg-btn"
+            :class="{ 'seg-btn--active': plan.readingMode === 'listen' }"
+            :aria-selected="plan.readingMode === 'listen'"
+            @click="setMode('listen')"
+          >
+            Listen Along
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="seg-btn"
+            :class="{ 'seg-btn--active': plan.readingMode === 'voice' }"
+            :aria-selected="plan.readingMode === 'voice'"
+            @click="setMode('voice')"
+          >
+            Voice Follow
+          </button>
+        </div>
+
+        <div v-if="plan.readingMode === 'listen'" class="row-between">
+          <div class="row">
+            <button type="button" class="btn btn-primary btn-sm" @click="toggleListen(0)">
+              {{ isPlaying ? 'Stop Audio' : 'Play Page' }}
+            </button>
+            <select
+              aria-label="Select Qari"
+              class="select"
+              :value="plan.reciterId"
+              @change="updatePlan({ reciterId: ($event.target as HTMLSelectElement).value })"
+            >
+              <option v-for="r in RECITERS" :key="r.id" :value="r.id">
+                {{ r.name }}
+              </option>
+            </select>
+            <select
+              aria-label="Playback speed"
+              class="select"
+              :value="playbackRate"
+              @change="playbackRate = Number(($event.target as HTMLSelectElement).value)"
+            >
+              <option :value="0.85">0.85x</option>
+              <option :value="1">1.0x</option>
+              <option :value="1.15">1.15x</option>
+            </select>
+          </div>
+          <span class="muted">
+            {{ audioError || (currentVerseKey ? `Reciting ${currentVerseKey}` : 'Tap any ayah number to play from there.') }}
+          </span>
+        </div>
+
+        <div v-else-if="plan.readingMode === 'voice'" class="row">
+          <button type="button" class="btn btn-primary btn-sm" @click="toggleVoice">
+            {{ isListening ? 'Pause Voice Follow' : 'Start Voice Follow' }}
+          </button>
+          <span class="muted">{{ micError || voiceStatus }}</span>
+        </div>
+
+        <p v-else class="muted" style="font-size: var(--text-xs);">
+          Tap any Arabic word on the page to hear its pronunciation and meaning, or tap an ayah medallion to listen.
+        </p>
+      </section>
+
+      <!-- Expandable Drawer: Mushaf Style, Script & Font -->
+      <section v-if="activeDrawer === 'style'" class="card-muted stack">
+        <div class="row-between">
+          <div class="field-group">
+            <span class="field-label">Script</span>
+            <div class="segmented">
+              <button
+                type="button"
+                class="seg-btn"
+                :class="{ 'seg-btn--active': plan.script === 'uthmani' }"
+                @click="setScript('uthmani')"
+              >
+                Uthmani (Madani)
+              </button>
+              <button
+                type="button"
+                class="seg-btn"
+                :class="{ 'seg-btn--active': plan.script === 'indopak' }"
+                @click="setScript('indopak')"
+              >
+                IndoPak
+              </button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="mushaf-font">Calligraphic Font</label>
+            <select
+              id="mushaf-font"
+              class="select"
+              :value="plan.mushafFont"
+              @change="updatePlan({ mushafFont: ($event.target as HTMLSelectElement).value as MushafFont })"
+            >
+              <option v-for="f in MUSHAF_FONTS" :key="f.id" :value="f.id">
+                {{ f.label }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Mushaf Look</span>
+          <div class="row">
+            <button
+              v-for="style in MUSHAF_STYLES"
+              :key="style.id"
+              type="button"
+              class="btn btn-sm"
+              :class="{ 'btn-primary': plan.mushafStyle === style.id }"
+              @click="setMushafStyle(style.id)"
+            >
+              {{ style.label }}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <p v-if="completionNotice" class="badge badge-ok" style="align-self: center;">{{ completionNotice }}</p>
+    </div>
+
+    <!-- Loading / Error -->
+    <section v-if="loading" class="mushaf-leaf">
+      <div class="mushaf-leaf-inner">
+        <p class="muted" style="text-align: center;">Opening Mushaf page…</p>
+      </div>
+    </section>
+
+    <section v-else-if="error" class="mushaf-leaf">
+      <div class="mushaf-leaf-inner stack" style="align-items: center;">
+        <p>{{ error }}</p>
+        <button type="button" class="btn btn-sm" @click="loadCurrentSlice">Retry</button>
+      </div>
+    </section>
+
+    <!-- Authentic Printed Mushaf Pages -->
+    <section v-else class="stack-lg">
+      <article
+        v-for="group in pageGroups"
+        :key="group.page"
+        class="mushaf-leaf"
+        :class="[mushafSheetClass, { 'mushaf-leaf--opening': group.page <= 2 }]"
+      >
+        <div class="mushaf-leaf-inner">
+          <!-- Traditional Mushaf Running Header (RTL: Juz on right, Surah on left) -->
+          <header class="mushaf-leaf-header">
+            <span>الجزء {{ toArabicDigits(group.juz) }}</span>
+            <span>{{ pageHeaderSurah(group) }}</span>
+          </header>
+
+          <!-- Justified Continuous Mushaf Text -->
+          <div
+            class="mushaf-body"
+            :class="mushafFontClass"
+            :style="{ fontSize: `${plan.arabicFontRem}rem` }"
+          >
+            <template v-for="verse in group.verses" :key="verse.k">
+              <div v-if="verse.a === 1" class="mushaf-surah-cartouche">
+                <span class="mushaf-ornament" aria-hidden="true">❖</span>
+                <span>سورة {{ getChapter(verse.s)?.nameArabic }}</span>
+                <span class="mushaf-ornament" aria-hidden="true">❖</span>
+              </div>
+              <div
+                v-if="verse.a === 1 && getChapter(verse.s)?.bismillahPre"
+                class="mushaf-bismillah"
+                :class="mushafFontClass"
+                dir="rtl"
+              >
+                بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+              </div>
+              <span
+                class="mushaf-ayah"
+                :class="{ 'mushaf-ayah--active': activeHighlightKey === verse.k }"
+              >
+                <template v-if="verse.w && verse.w.length">
+                  <button
+                    v-for="(tuple, idx) in verse.w"
+                    :key="`${verse.k}-${idx}`"
+                    type="button"
+                    class="mushaf-word"
+                    :class="{
+                      'mushaf-word--selected':
+                        selectedWord?.verseKey === verse.k && selectedWord?.position === idx + 1,
+                    }"
+                    @click="onWordTap(verse, idx, tuple)"
+                  >
+                    {{ wordDisplayText(tuple) }}
+                  </button>
+                </template>
+                <template v-else>
+                  {{ plan.script === 'indopak' && verse.ti ? verse.ti : verse.t }}
+                </template>
+                <button
+                  type="button"
+                  class="mushaf-ayah-end"
+                  :aria-label="`Play from ayah ${verse.k}`"
+                  title="Play Qari audio from this ayah"
+                  @click="playFromAyah(verse)"
+                >
+                  {{ toArabicDigits(verse.a) }}
+                </button>
+              </span>
+            </template>
+          </div>
+
+          <!-- Du'a Khatm al-Qur'an immediately after Surah An-Nas (Page 604) -->
+          <section
+            v-if="group.page === TOTAL_MUSHAF_PAGES"
+            id="dua-khatam"
+            class="card-hill stack"
+            style="margin-top: var(--space-lg);"
+          >
+            <div class="row-between">
+              <h2>{{ KHATAM_DUA.title }}</h2>
+              <div class="row">
+                <button
+                  v-if="hasDhikrAudio('khatam-dua')"
+                  type="button"
+                  class="btn btn-sm"
+                  :class="{ 'btn-primary': dhikrPlayingId === 'khatam-dua' }"
+                  @click="toggleDhikrAudio('khatam-dua')"
+                >
+                  {{ dhikrPlayingId === 'khatam-dua' ? 'Stop' : 'Listen' }}
+                </button>
+                <span class="badge badge-card">After Sūrah An-Nās</span>
+              </div>
+            </div>
+            <p class="arabic-text arabic-text--compact" :class="mushafFontClass">
+              {{ KHATAM_DUA.arabic }}
+            </p>
+            <p class="muted">{{ KHATAM_DUA.transliteration }}</p>
+            <p>{{ KHATAM_DUA.translation }}</p>
+          </section>
+
+          <!-- Traditional Mushaf Page Number Footer -->
+          <footer class="mushaf-leaf-footer">
+            <span class="mushaf-page-num">{{ toArabicDigits(group.page) }}</span>
+          </footer>
+        </div>
+      </article>
+    </section>
+
+    <!-- Sticky Tap-a-Word Pronunciation & Meaning Card -->
+    <aside v-if="selectedWord" class="word-inspector stack" aria-live="polite">
+      <div class="row-between">
+        <div class="row" style="gap: var(--space-md);">
+          <span
+            class="arabic-text arabic-text--compact"
+            :class="mushafFontClass"
+            style="line-height: 1.4;"
+          >
+            {{ plan.script === 'indopak' ? selectedWord.indopak : selectedWord.uthmani }}
+          </span>
+          <div class="stack" style="gap: var(--space-3xs);">
+            <strong>{{ selectedWord.meaning }}</strong>
+            <span class="muted">
+              <template v-if="selectedWord.transliteration">{{ selectedWord.transliteration }} </template>
+              <span class="num">({{ getChapter(selectedWord.surah)?.nameSimple }} {{ selectedWord.verseKey }})</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="row">
+          <button
+            type="button"
+            class="btn btn-primary btn-sm"
+            :disabled="isPlayingWord"
+            @click="replaySelectedWord"
+          >
+            {{ isPlayingWord ? 'Playing…' : 'Pronounce' }}
+          </button>
+          <button type="button" class="btn btn-sm" @click="selectedWord = null">
+            Close
+          </button>
+        </div>
+      </div>
+      <p v-if="audioError" class="muted">{{ audioError }}</p>
+    </aside>
+
+    <!-- Page Turn & Completion Bar -->
+    <div class="mushaf-toolbar">
+      <section class="mushaf-strip">
+        <button
+          type="button"
+          class="btn btn-sm"
+          :disabled="endPage >= TOTAL_MUSHAF_PAGES"
+          @click="goToPage(Math.min(TOTAL_MUSHAF_PAGES, endPage + 1), pageCount)"
+        >
+          Next Page
+        </button>
+
+        <button type="button" class="btn btn-primary btn-sm" @click="markPortionAndContinue">
+          Mark {{ rangeInfo.pagesLabel }} Read
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-sm"
+          :disabled="startPage <= 1"
+          @click="goToPage(Math.max(1, startPage - pageCount), pageCount)"
+        >
+          Previous
+        </button>
+      </section>
+    </div>
+  </div>
+</template>

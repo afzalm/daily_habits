@@ -1,0 +1,932 @@
+/* Hallmark · shape: app screen · genre: playful · theme: Hum (by request)
+ * critique: continuing hifz-companion warm grained paper and card-stock system for a calm daily Wird & Khatam app
+ * signature: prayer-anchored daily Khatam ribbon & grained paper Mushaf · contrast: pass · v2.0.0 */
+@import url("./tokens.css");
+@import url("./base.css");
+
+body {
+  font-family: var(--font-body);
+  background: var(--grain), var(--fibre), var(--color-paper);
+  color: var(--color-ink);
+  margin: 0;
+  min-height: 100dvh;
+}
+
+.app-shell {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: var(--space-md) var(--gutter) var(--space-3xl);
+}
+
+/* Quiet Topbar */
+.topbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-card);
+  border: var(--rule-hair) solid var(--color-rule);
+  background: var(--grain), var(--color-card);
+  box-shadow: var(--shadow-card);
+  margin-bottom: var(--space-lg);
+}
+
+.topbar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.topbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  text-decoration: none;
+  color: var(--color-ink);
+  font-weight: 600;
+  font-size: var(--text-lg);
+  letter-spacing: var(--tracking-display);
+}
+
+.topbar-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-input);
+  background: var(--grain), var(--color-accent);
+  border: var(--rule-hair) solid var(--color-accent-deep);
+  color: var(--color-accent-ink);
+  font-family: var(--font-arabic);
+  font-size: var(--text-md);
+  line-height: 1;
+}
+
+.topbar-context {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+}
+
+.topbar-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  flex-wrap: wrap;
+  padding-top: var(--space-xs);
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-input);
+  text-decoration: none;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-muted);
+  transition: background-color var(--dur-micro) var(--ease-snap), color var(--dur-micro) var(--ease-snap);
+}
+
+.nav-link:hover {
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.nav-link.router-link-active {
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+/* Surfaces */
+.card {
+  background: var(--grain), var(--color-card);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+  padding: var(--space-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.card-accent {
+  background: var(--grain), var(--fibre), var(--color-accent);
+  border: var(--rule-hair) solid var(--color-accent-deep);
+  border-radius: var(--radius-card);
+  padding: var(--space-lg);
+  box-shadow: var(--shadow-card);
+  color: var(--color-accent-ink);
+}
+
+.card-hill {
+  background: var(--grain), var(--color-hill-1);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+  padding: var(--space-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.card-sugar {
+  background: var(--grain), var(--color-sugar);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+  padding: var(--space-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.card-muted {
+  background: var(--grain), var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-stock);
+  padding: var(--space-md);
+}
+
+/* Card-stock buttons (Hum signature) */
+.btn {
+  --edge: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: 0 var(--space-lg);
+  border: 0;
+  border-radius: var(--radius-stock);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--grain), var(--fibre), var(--color-card);
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px var(--color-rule), 0 var(--edge) 0 0 var(--color-edge);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: translate var(--dur-micro) var(--ease-snap), box-shadow var(--dur-micro) var(--ease-snap), opacity var(--dur-micro) var(--ease-snap);
+}
+
+.btn:hover:not(:disabled) {
+  --edge: 7px;
+  translate: 0 -2px;
+  text-decoration: none;
+}
+
+.btn:active:not(:disabled) {
+  --edge: 1px;
+  translate: 0 4px;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--grain), var(--fibre), var(--color-accent);
+  color: var(--color-accent-ink);
+  box-shadow:
+    0 var(--edge) 0 0 var(--color-accent-deep),
+    2px calc(var(--edge) + 4px) 10px -3px color-mix(in oklab, var(--color-ink) 30%, transparent);
+  transition-timing-function: var(--ease-spring);
+}
+
+.btn-mint {
+  background: var(--grain), var(--fibre), var(--color-mint);
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px var(--color-mint-deep), 0 var(--edge) 0 0 var(--color-mint-deep);
+}
+
+.btn-sm {
+  --edge: 4px;
+  min-height: 36px;
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-input);
+  font-size: var(--text-xs);
+}
+
+.btn-sm:hover:not(:disabled) {
+  --edge: 5px;
+  translate: 0 -1px;
+}
+
+.btn-sm:active:not(:disabled) {
+  --edge: 1px;
+  translate: 0 3px;
+}
+
+/* Pills & badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs) var(--space-sm);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--color-paper-2);
+  color: var(--color-ink-2);
+  border: var(--rule-hair) solid var(--color-rule);
+}
+
+.badge-accent {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  border-color: var(--color-accent-deep);
+}
+
+.badge-ok {
+  background: var(--color-mint);
+  color: var(--color-ink);
+  border-color: var(--color-mint-deep);
+}
+
+.badge-card {
+  background: var(--color-card);
+  color: var(--color-ink);
+  border-color: var(--color-rule);
+}
+
+/* Progress track (transform-only fill for Hallmark compliance) */
+.progress-track {
+  position: relative;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper-3);
+  border: var(--rule-hair) solid var(--color-rule);
+  overflow: hidden;
+}
+
+.progress-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--color-mint-deep);
+  border-radius: var(--radius-pill);
+  transform-origin: left center;
+  transition: transform var(--dur-short) var(--ease-out);
+}
+
+.card-accent .progress-track {
+  background: color-mix(in oklab, var(--color-accent-ink) 14%, var(--color-card));
+  border-color: var(--color-accent-deep);
+}
+
+.card-accent .progress-fill {
+  background: var(--color-accent-ink);
+}
+
+.page-title {
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+/* Prayer ribbon */
+.prayer-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-xs);
+}
+
+@media (max-width: 44rem) {
+  .prayer-grid {
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  }
+}
+
+.prayer-slot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+  padding: var(--space-sm);
+  border-radius: var(--radius-stock);
+  border: var(--rule-hair) solid var(--color-rule);
+  background: var(--color-paper-2);
+  text-align: left;
+  cursor: pointer;
+  color: var(--color-ink);
+  transition: border-color var(--dur-micro) var(--ease-snap), background-color var(--dur-micro) var(--ease-snap);
+}
+
+.prayer-slot:hover {
+  border-color: var(--color-ink-2);
+}
+
+.prayer-slot--current {
+  background: var(--grain), var(--color-accent);
+  border-color: var(--color-accent-deep);
+  color: var(--color-accent-ink);
+}
+
+.prayer-slot--done {
+  background: var(--grain), var(--color-hill-1);
+  border-color: var(--color-mint-deep);
+}
+
+/* Arabic Quran & Dhikr Typography */
+.arabic-text {
+  font-family: var(--font-arabic);
+  direction: rtl;
+  text-align: right;
+  line-height: 2.35;
+  font-size: 1.85rem;
+  color: var(--color-ink);
+}
+
+.arabic-text--compact {
+  font-size: 1.5rem;
+  line-height: 2.1;
+}
+
+/* Authentic Printed Mushaf Page Shell */
+.mushaf-toolbar {
+  max-width: 720px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.mushaf-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-stock);
+  border: var(--rule-hair) solid var(--color-rule);
+  background: var(--grain), var(--color-card);
+}
+
+.mushaf-leaf {
+  --leaf-bg: var(--color-mushaf-madani-bg);
+  --leaf-frame: var(--color-mushaf-madani-frame);
+  --leaf-ink: var(--color-ink);
+  --leaf-cartouche: var(--color-mushaf-madani-cartouche);
+  --leaf-muted: var(--color-muted);
+
+  max-width: 720px;
+  width: 100%;
+  margin: 0 auto;
+  padding: var(--space-sm);
+  border-radius: var(--radius-stock);
+  background: var(--grain), var(--fibre), var(--leaf-bg);
+  color: var(--leaf-ink);
+  border: var(--rule-hair) solid var(--leaf-frame);
+  box-shadow:
+    inset 0 0 28px color-mix(in oklab, var(--leaf-frame) 16%, transparent),
+    0 2px 6px color-mix(in oklab, var(--color-ink) 8%, transparent),
+    0 18px 36px -18px color-mix(in oklab, var(--color-ink) 26%, transparent);
+}
+
+.mushaf-leaf-inner {
+  position: relative;
+  border: 2px solid var(--leaf-frame);
+  border-radius: var(--space-xs);
+  padding: var(--space-md) var(--space-lg) var(--space-md);
+  box-shadow: inset 0 0 0 3px var(--leaf-bg), inset 0 0 0 4px color-mix(in oklab, var(--leaf-frame) 55%, transparent);
+}
+
+.mushaf-leaf--opening .mushaf-leaf-inner {
+  padding: var(--space-xl) var(--space-xl);
+}
+
+.mushaf-leaf--opening .mushaf-body {
+  text-align: center;
+  text-align-last: center;
+  line-height: 2.65;
+}
+
+.mushaf-leaf-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  direction: rtl;
+  padding-bottom: var(--space-xs);
+  margin-bottom: var(--space-md);
+  border-bottom: var(--rule-hair) solid color-mix(in oklab, var(--leaf-frame) 45%, transparent);
+  font-family: var(--font-arabic);
+  font-size: 1.05rem;
+  color: var(--leaf-muted);
+}
+
+.mushaf-body {
+  font-family: var(--font-arabic);
+  direction: rtl;
+  text-align: justify;
+  text-align-last: center;
+  text-justify: inter-word;
+  line-height: 2.38;
+  font-size: 1.9rem;
+  color: var(--leaf-ink);
+  word-spacing: 0.04em;
+}
+
+.mushaf-surah-cartouche {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+  direction: rtl;
+  margin: var(--space-md) auto var(--space-xs);
+  padding: var(--space-xs) var(--space-lg);
+  border: 1.5px solid var(--leaf-frame);
+  border-radius: var(--radius-pill);
+  background: var(--grain), var(--leaf-cartouche);
+  box-shadow: inset 0 0 0 2px var(--leaf-bg), inset 0 0 0 3px color-mix(in oklab, var(--leaf-frame) 45%, transparent);
+  color: var(--leaf-ink);
+  font-family: var(--font-arabic);
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.mushaf-ornament {
+  color: var(--leaf-frame);
+  font-size: 0.95rem;
+  user-select: none;
+}
+
+.mushaf-bismillah {
+  font-family: var(--font-arabic);
+  font-size: 1.65rem;
+  text-align: center;
+  color: var(--leaf-ink);
+  padding: var(--space-xs) 0 var(--space-sm);
+  line-height: 1.9;
+}
+
+.mushaf-leaf-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+  padding-top: var(--space-xs);
+  border-top: var(--rule-hair) solid color-mix(in oklab, var(--leaf-frame) 45%, transparent);
+  font-family: var(--font-arabic);
+  font-size: 1.05rem;
+  color: var(--leaf-muted);
+}
+
+.mushaf-page-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.2rem;
+  padding: 0 var(--space-xs);
+  border: var(--rule-hair) solid var(--leaf-frame);
+  border-radius: var(--radius-pill);
+  background: var(--leaf-cartouche);
+  color: var(--leaf-ink);
+  font-weight: 700;
+}
+
+/* QuranFlash-inspired Mushaf page styles */
+.mushaf-sheet--parchment {
+  --leaf-bg: var(--color-mushaf-parchment-bg);
+  --leaf-frame: var(--color-mushaf-parchment-border);
+  --leaf-ink: var(--color-mushaf-parchment-ink);
+  --leaf-cartouche: color-mix(in oklab, var(--color-mushaf-parchment-bg) 86%, var(--color-mushaf-parchment-border));
+  --leaf-muted: color-mix(in oklab, var(--color-mushaf-parchment-ink) 65%, var(--color-mushaf-parchment-bg));
+}
+
+.mushaf-sheet--indopak {
+  --leaf-bg: var(--color-mushaf-indopak-bg);
+  --leaf-frame: var(--color-mushaf-indopak-border);
+  --leaf-ink: var(--color-mushaf-indopak-ink);
+  --leaf-cartouche: color-mix(in oklab, var(--color-mushaf-indopak-bg) 90%, var(--color-mushaf-indopak-border));
+  --leaf-muted: color-mix(in oklab, var(--color-mushaf-indopak-ink) 60%, var(--color-mushaf-indopak-bg));
+}
+
+.mushaf-sheet--indopak .mushaf-body {
+  line-height: 2.65;
+}
+
+.mushaf-sheet--night {
+  --leaf-bg: var(--color-mushaf-night-bg);
+  --leaf-frame: var(--color-mushaf-night-border);
+  --leaf-ink: var(--color-mushaf-night-ink);
+  --leaf-cartouche: color-mix(in oklab, var(--color-mushaf-night-bg) 82%, var(--color-mushaf-night-border));
+  --leaf-muted: var(--color-mushaf-night-muted);
+}
+
+.mushaf-font--uthmani {
+  font-family: var(--font-arabic-uthmani);
+}
+
+.mushaf-font--indopak {
+  font-family: var(--font-arabic-indopak);
+}
+
+.mushaf-font--amiri {
+  font-family: var(--font-arabic-amiri);
+}
+
+.mushaf-font--amiri-quran {
+  font-family: var(--font-arabic-quran);
+}
+
+.mushaf-font--scheherazade {
+  font-family: var(--font-arabic-scheherazade);
+}
+
+.mushaf-font--noto-naskh {
+  font-family: var(--font-arabic-naskh);
+}
+
+.mushaf-word {
+  display: inline;
+  padding: 0 2px;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-snap), color var(--dur-micro) var(--ease-snap);
+}
+
+.mushaf-word:hover {
+  background: color-mix(in oklab, var(--color-accent) 34%, transparent);
+}
+
+.mushaf-word--selected {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+/* Traditional sculpted ayah end rosette */
+.mushaf-ayah-end {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding: 0 5px;
+  margin: 0 4px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--leaf-frame);
+  background: var(--leaf-cartouche);
+  color: var(--leaf-ink);
+  font-family: var(--font-arabic);
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: middle;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-snap), border-color var(--dur-micro) var(--ease-snap);
+}
+
+.mushaf-ayah-end:hover {
+  background: var(--color-accent);
+  border-color: var(--color-accent-deep);
+  color: var(--color-accent-ink);
+}
+
+.word-inspector {
+  position: sticky;
+  bottom: var(--space-md);
+  z-index: var(--z-sticky);
+  max-width: 720px;
+  width: 100%;
+  margin: 0 auto;
+  background: var(--grain), var(--color-card);
+  border: 2px solid var(--color-accent-deep);
+  border-radius: var(--radius-card);
+  padding: var(--space-md) var(--space-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.mushaf-ayah {
+  display: inline;
+  border-radius: 6px;
+  transition: background-color var(--dur-micro) var(--ease-snap), color var(--dur-micro) var(--ease-snap);
+}
+
+@media (max-width: 48rem) {
+  .mushaf-leaf {
+    padding: 6px;
+  }
+
+  .mushaf-leaf-inner {
+    padding: var(--space-sm) var(--space-md);
+  }
+
+  .mushaf-leaf--opening .mushaf-leaf-inner {
+    padding: var(--space-md) var(--space-md);
+  }
+
+  .mushaf-body {
+    font-size: 1.65rem;
+    line-height: 2.3;
+  }
+}
+
+.mushaf-ayah:hover {
+  background: var(--color-paper-2);
+}
+
+.mushaf-ayah--active {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+.mushaf-ayah--read {
+  background: color-mix(in oklab, var(--color-mint) 35%, transparent);
+}
+
+.ayah-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  min-width: 1.55rem;
+  height: 1.55rem;
+  padding: 0 var(--space-2xs);
+  border-radius: var(--radius-pill);
+  border: var(--rule-hair) solid var(--color-mint-deep);
+  background: var(--color-hill-1);
+  color: var(--color-ink);
+  margin: 0 var(--space-2xs);
+  vertical-align: middle;
+}
+
+.bismillah {
+  font-family: var(--font-arabic);
+  font-size: 1.65rem;
+  text-align: center;
+  color: var(--color-ink-2);
+  padding: var(--space-sm) 0 var(--space-md);
+}
+
+.surah-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  margin: var(--space-md) 0 var(--space-sm);
+  border-radius: var(--radius-stock);
+  border: var(--rule-hair) solid var(--color-rule);
+  background: var(--grain), var(--color-paper-2);
+}
+
+/* Controls & forms */
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.field-label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.input,
+.select {
+  min-height: 40px;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-input);
+  border: var(--rule-hair) solid var(--color-muted);
+  background: var(--color-card);
+  color: var(--color-ink);
+  font-family: inherit;
+  font-size: var(--text-sm);
+}
+
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs);
+  border-radius: var(--radius-stock);
+  border: var(--rule-hair) solid var(--color-rule);
+  background: var(--color-paper-2);
+}
+
+.seg-btn {
+  min-height: 36px;
+  padding: 0 var(--space-sm);
+  border: 0;
+  border-radius: var(--radius-input);
+  background: transparent;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-snap), color var(--dur-micro) var(--ease-snap);
+}
+
+.seg-btn:hover {
+  color: var(--color-ink);
+}
+
+.seg-btn--active {
+  background: var(--color-card);
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px var(--color-rule);
+}
+
+/* Layout helpers */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.stack-lg {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+@media (max-width: 48rem) {
+  .grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.muted {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.stat-value {
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.stat-label {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+/* Dhikr tactile counter */
+.dhikr-tap {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-stock);
+  border: var(--rule-hair) solid var(--color-rule);
+  background: var(--grain), var(--color-paper-2);
+  color: var(--color-ink);
+  cursor: pointer;
+  text-align: left;
+  transition: translate var(--dur-micro) var(--ease-snap), border-color var(--dur-micro) var(--ease-snap);
+}
+
+.dhikr-tap:hover {
+  border-color: var(--color-ink-2);
+}
+
+.dhikr-tap:active {
+  translate: 0 2px;
+}
+
+.dhikr-tap--done {
+  background: var(--grain), var(--color-hill-1);
+  border-color: var(--color-mint-deep);
+}
+
+/* Data table for Khatam log */
+.log-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.log-table th,
+.log-table td {
+  text-align: left;
+  padding: var(--space-sm) var(--space-xs);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.log-table th {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+/* PWA Install Banner */
+.pwa-banner {
+  background: var(--grain), var(--color-sugar);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+  padding: var(--space-md) var(--space-lg);
+  margin-bottom: var(--space-lg);
+  box-shadow: var(--shadow-card);
+}
+
+/* Native-feel Mobile Bottom Tab Bar */
+.mobile-tabbar {
+  display: none;
+}
+
+@media (max-width: 48rem) {
+  .app-shell {
+    padding: var(--space-sm) var(--gutter) calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky-nav);
+    border-radius: var(--radius-stock);
+    padding: var(--space-xs) var(--space-sm);
+    margin-bottom: var(--space-md);
+  }
+
+  .topbar-nav,
+  .topbar-hijri {
+    display: none;
+  }
+
+  .card,
+  .card-accent,
+  .card-hill,
+  .card-sugar,
+  .mushaf-sheet {
+    border-radius: var(--radius-stock);
+    padding: var(--space-md);
+  }
+
+  .word-inspector {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    padding: var(--space-sm) var(--space-md);
+  }
+
+  .mobile-tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: var(--z-sticky-nav);
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-3xs);
+    padding: var(--space-xs) var(--space-xs) calc(var(--space-xs) + env(safe-area-inset-bottom, 0px));
+    background: var(--color-surface-glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: var(--rule-hair) solid var(--color-rule);
+  }
+
+  .mobile-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 48px;
+    padding: var(--space-2xs) var(--space-3xs);
+    border-radius: var(--radius-input);
+    text-decoration: none;
+    color: var(--color-muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+    transition: background-color var(--dur-micro) var(--ease-snap), color var(--dur-micro) var(--ease-snap);
+  }
+
+  .mobile-tab.router-link-active {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+}

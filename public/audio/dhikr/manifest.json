@@ -1,0 +1,212 @@
+{
+  "morning-hayyu-qayyum": {
+    "src": "/audio/dhikr/hisn-88.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "morning-kursi": {
+    "src": "/audio/dhikr/hisn-75.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "morning-3-quls": {
+    "src": "/audio/dhikr/hisn-76.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "morning-asbahna": {
+    "src": "/audio/dhikr/hisn-77.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "morning-sayyid-istighfar": {
+    "src": "/audio/dhikr/hisn-79.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "morning-ushhiduka": {
+    "src": "/audio/dhikr/hisn-80.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "morning-afini": {
+    "src": "/audio/dhikr/hisn-82.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "morning-hasbiyallah": {
+    "src": "/audio/dhikr/hisn-83.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "morning-afwa-afiyah": {
+    "src": "/audio/dhikr/hisn-84.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "morning-bismillah-protection": {
+    "src": "/audio/dhikr/hisn-86.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "morning-radiytu": {
+    "src": "/audio/dhikr/hisn-87.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "morning-ilman-nafia": {
+    "src": "/audio/dhikr/hisn-95.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "morning-subhanallah-adada": {
+    "src": "/audio/dhikr/hisn-94.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "morning-salawat": {
+    "src": "/audio/dhikr/hisn-98.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "morning-tahlil-100": {
+    "src": "/audio/dhikr/hisn-92.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "morning-subhanallah": {
+    "src": "/audio/dhikr/hisn-91.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "morning-istighfar-100": {
+    "src": "/audio/dhikr/hisn-96.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "evening-kursi": {
+    "src": "/audio/dhikr/hisn-75.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "evening-kalimat": {
+    "src": "/audio/dhikr/hisn-97.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "evening-bismillah": {
+    "src": "/audio/dhikr/hisn-86.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "evening-muawwidhat": {
+    "src": "/audio/dhikr/hisn-76.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "evening-salawat": {
+    "src": "/audio/dhikr/hisn-98.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "salah-istighfar": {
+    "src": "/audio/dhikr/hisn-66.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "salah-subhanallah": {
+    "src": "/audio/dhikr/hisn-69.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "salah-alhamdulillah": {
+    "src": "/audio/dhikr/hisn-69.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "salah-allahu-akbar": {
+    "src": "/audio/dhikr/hisn-69.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "salah-completion": {
+    "src": "/audio/dhikr/hisn-92.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "salah-kursi": {
+    "src": "/audio/dhikr/hisn-71.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "salah-muawwidhat": {
+    "src": "/audio/dhikr/hisn-70.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "sleep-kursi": {
+    "src": "/audio/dhikr/hisn-75.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "sleep-3-quls": {
+    "src": "/audio/dhikr/hisn-76.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "sleep-fear-protection": {
+    "src": "/audio/dhikr/hisn-113.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "morning-surah-rum": {
+    "src": "/audio/dhikr/qari-morning-surah-rum.mp3",
+    "source": "human-qari",
+    "label": "Mahmoud Khalil Al-Husary"
+  },
+  "morning-hashr-last-3": {
+    "src": "/audio/dhikr/qari-morning-hashr-last-3.mp3",
+    "source": "human-qari",
+    "label": "Mahmoud Khalil Al-Husary"
+  },
+  "sleep-amanar-rasul": {
+    "src": "/audio/dhikr/qari-sleep-amanar-rasul.mp3",
+    "source": "human-qari",
+    "label": "Mahmoud Khalil Al-Husary"
+  },
+  "habit-quran": {
+    "src": "/audio/dhikr/qari-habit-quran.mp3",
+    "source": "human-qari",
+    "label": "Mahmoud Khalil Al-Husary"
+  },
+  "morning-opening-nimah": {
+    "src": "/audio/dhikr/chirp-morning-opening-nimah.mp3",
+    "source": "chirp3hd",
+    "label": "Chirp 3 HD (Arabic)"
+  },
+  "evening-amsayna": {
+    "src": "/audio/dhikr/chirp-evening-amsayna.mp3",
+    "source": "chirp3hd",
+    "label": "Chirp 3 HD (Arabic)"
+  },
+  "habit-bismillah": {
+    "src": "/audio/dhikr/chirp-habit-bismillah.mp3",
+    "source": "chirp3hd",
+    "label": "Chirp 3 HD (Arabic)"
+  },
+  "habit-barakah": {
+    "src": "/audio/dhikr/chirp-habit-barakah.mp3",
+    "source": "chirp3hd",
+    "label": "Chirp 3 HD (Arabic)"
+  },
+  "habit-salam": {
+    "src": "/audio/dhikr/chirp-habit-salam.mp3",
+    "source": "chirp3hd",
+    "label": "Chirp 3 HD (Arabic)"
+  },
+  "khatam-dua": {
+    "src": "/audio/dhikr/chirp-khatam-dua.mp3",
+    "source": "chirp3hd",
+    "label": "Chirp 3 HD (Arabic)"
+  }
+}

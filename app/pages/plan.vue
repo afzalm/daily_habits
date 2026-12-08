@@ -1,0 +1,142 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import { useKhatamStore, PACE_PRESETS, TOTAL_MUSHAF_PAGES } from '~/composables/useKhatamStore'
+
+const {
+  plan,
+  khatamLog,
+  pagesPerPrayer,
+  setPacePreset,
+  updatePlan,
+  setBookmarkPage,
+} = useKhatamStore()
+
+const customPagesInput = ref(plan.value.pagesPerDay)
+const bookmarkInput = ref(Math.min(TOTAL_MUSHAF_PAGES, plan.value.currentPage))
+
+function applyCustomPages() {
+  setPacePreset('custom', customPagesInput.value)
+}
+
+function applyBookmark() {
+  setBookmarkPage(bookmarkInput.value)
+}
+</script>
+
+<template>
+  <div class="stack-lg">
+    <!-- Khatam Pacing Planner -->
+    <section class="card stack">
+      <div>
+        <h1>Khatam Plan</h1>
+        <p class="muted">
+          Choose a steady rhythm from Al-Fātiḥah to An-Nās. Missed days never punish you; your bookmark simply continues from where you left off.
+        </p>
+      </div>
+
+      <div class="row">
+        <button
+          v-for="preset in PACE_PRESETS"
+          :key="preset.id"
+          type="button"
+          class="btn btn-sm"
+          :class="{ 'btn-primary': plan.preset === preset.id }"
+          @click="setPacePreset(preset.id)"
+        >
+          {{ preset.label }}
+        </button>
+      </div>
+
+      <div v-if="plan.preset === 'custom'" class="row">
+        <div class="field-group">
+          <label class="field-label" for="custom-pages">Pages per day (1–120)</label>
+          <input
+            id="custom-pages"
+            v-model.number="customPagesInput"
+            type="number"
+            min="1"
+            max="120"
+            class="input"
+            style="width: 140px;"
+          />
+        </div>
+        <button type="button" class="btn btn-sm btn-primary" style="margin-top: 20px;" @click="applyCustomPages">
+          Apply
+        </button>
+      </div>
+
+      <div class="card-muted row-between">
+        <div>
+          <strong>Split daily target across the 5 prayers</strong>
+          <p class="muted">
+            Currently {{ plan.pagesPerDay }} pages per day ({{ pagesPerPrayer }} pages around each prayer).
+          </p>
+        </div>
+        <button
+          type="button"
+          class="btn btn-sm"
+          :class="{ 'btn-mint': plan.splitAcrossPrayers }"
+          @click="updatePlan({ splitAcrossPrayers: !plan.splitAcrossPrayers })"
+        >
+          {{ plan.splitAcrossPrayers ? 'Enabled' : 'Off' }}
+        </button>
+      </div>
+
+      <div class="row">
+        <div class="field-group">
+          <label class="field-label" for="bookmark-page">Current Mushaf bookmark (Page 1–604)</label>
+          <input
+            id="bookmark-page"
+            v-model.number="bookmarkInput"
+            type="number"
+            min="1"
+            :max="TOTAL_MUSHAF_PAGES"
+            class="input"
+            style="width: 160px;"
+          />
+        </div>
+        <button type="button" class="btn btn-sm" style="margin-top: 20px;" @click="applyBookmark">
+          Move Bookmark
+        </button>
+      </div>
+    </section>
+
+    <!-- Khatam Completion Log -->
+    <section class="card stack">
+      <div class="row-between">
+        <h2>Khatam Log</h2>
+        <div class="row">
+          <span class="badge num">{{ khatamLog.length }} completed</span>
+          <NuxtLink to="/read?page=604&count=1#dua-khatam" class="btn btn-sm">
+            Duʿāʾ Khatm al-Qurʾān
+          </NuxtLink>
+        </div>
+      </div>
+
+      <p v-if="!khatamLog.length" class="muted">
+        Your completed Khatams will be recorded here once you reach Sūrah An-Nās (Page 604), where Duʿāʾ Khatm al-Qurʾān awaits.
+      </p>
+
+      <table v-else class="log-table">
+        <thead>
+          <tr>
+            <th>Khatam</th>
+            <th>Started</th>
+            <th>Completed</th>
+            <th class="num">Days</th>
+            <th>Pace</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="entry in khatamLog" :key="entry.id">
+            <td class="num">#{{ entry.number }}</td>
+            <td class="num">{{ entry.startedAt }}</td>
+            <td class="num">{{ entry.completedAt }}</td>
+            <td class="num">{{ entry.totalDays }}</td>
+            <td>{{ entry.preset }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</template>
