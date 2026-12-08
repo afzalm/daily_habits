@@ -46,7 +46,7 @@ export function useDhikrAudio() {
       return
     }
     try {
-      const res = await fetch('/audio/dhikr/manifest.json')
+      const res = await fetch('/audio/dhikr/manifest.json', { cache: 'no-store' })
       if (!res.ok) return
       manifestCache = (await res.json()) as DhikrManifest
       manifest.value = manifestCache
@@ -110,7 +110,7 @@ export function useDhikrAudio() {
     const entry = manifest.value[id]
     if (!entry?.src) return
 
-    const el = new Audio(entry.src)
+    const el = new Audio(`${entry.src}?v=2`)
     el.preload = 'auto'
     audioEl = el
     playingId.value = id

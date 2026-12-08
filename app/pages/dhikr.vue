@@ -182,6 +182,9 @@ const progress = computed(() => categoryProgress(activeTab.value))
               </span>
             </div>
           </div>
+          <p v-if="item.bismillah" class="bismillah" dir="rtl">
+            بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+          </p>
           <p class="arabic-text arabic-text--compact">{{ item.arabic }}</p>
           <p class="muted">{{ item.translation }}</p>
           <div class="row-between">

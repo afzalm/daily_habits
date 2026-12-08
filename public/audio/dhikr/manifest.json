@@ -9,8 +9,18 @@
     "source": "human-hisn",
     "label": "Sheikh Hamad Al-Durailem"
   },
-  "morning-3-quls": {
-    "src": "/audio/dhikr/hisn-76.mp3",
+  "morning-ikhlas": {
+    "src": "/audio/dhikr/hisn-70_ikhlas.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "morning-falaq": {
+    "src": "/audio/dhikr/hisn-70_falaq.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "morning-nas": {
+    "src": "/audio/dhikr/hisn-70_nas.mp3",
     "source": "human-hisn",
     "label": "Sheikh Hamad Al-Durailem"
   },
@@ -65,7 +75,7 @@
     "label": "Sheikh Hamad Al-Durailem"
   },
   "morning-salawat": {
-    "src": "/audio/dhikr/hisn-98.mp3",
+    "src": "/audio/dhikr/salawat.mp3",
     "source": "human-hisn",
     "label": "Sheikh Hamad Al-Durailem"
   },
@@ -75,7 +85,7 @@
     "label": "Sheikh Hamad Al-Durailem"
   },
   "morning-subhanallah": {
-    "src": "/audio/dhikr/hisn-91.mp3",
+    "src": "/audio/dhikr/morning-subhanallah.mp3",
     "source": "human-hisn",
     "label": "Sheikh Hamad Al-Durailem"
   },
@@ -99,38 +109,48 @@
     "source": "human-hisn",
     "label": "Sheikh Hamad Al-Durailem"
   },
-  "evening-muawwidhat": {
-    "src": "/audio/dhikr/hisn-76.mp3",
+  "evening-ikhlas": {
+    "src": "/audio/dhikr/hisn-70_ikhlas.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "evening-falaq": {
+    "src": "/audio/dhikr/hisn-70_falaq.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "evening-nas": {
+    "src": "/audio/dhikr/hisn-70_nas.mp3",
     "source": "human-hisn",
     "label": "Sheikh Hamad Al-Durailem"
   },
   "evening-salawat": {
-    "src": "/audio/dhikr/hisn-98.mp3",
+    "src": "/audio/dhikr/salawat.mp3",
     "source": "human-hisn",
     "label": "Sheikh Hamad Al-Durailem"
   },
   "salah-istighfar": {
-    "src": "/audio/dhikr/hisn-66.mp3",
+    "src": "/audio/dhikr/hisn-66_asthagfirullah.mp3",
     "source": "human-hisn",
     "label": "Sheikh Hamad Al-Durailem"
   },
   "salah-salam": {
-    "src": "/audio/dhikr/hisn-66.mp3",
+    "src": "/audio/dhikr/hisn-66_salam.mp3",
     "source": "human-hisn",
     "label": "Sheikh Hamad Al-Durailem"
   },
   "salah-subhanallah": {
-    "src": "/audio/dhikr/hisn-69.mp3",
+    "src": "/audio/dhikr/salah-subhanallah.mp3",
     "source": "human-hisn",
     "label": "Sheikh Hamad Al-Durailem"
   },
   "salah-alhamdulillah": {
-    "src": "/audio/dhikr/hisn-69.mp3",
+    "src": "/audio/dhikr/salah-alhamdulillah.mp3",
     "source": "human-hisn",
     "label": "Sheikh Hamad Al-Durailem"
   },
   "salah-allahu-akbar": {
-    "src": "/audio/dhikr/hisn-69.mp3",
+    "src": "/audio/dhikr/salah-allahu-akbar.mp3",
     "source": "human-hisn",
     "label": "Sheikh Hamad Al-Durailem"
   },
@@ -149,13 +169,23 @@
     "source": "human-hisn",
     "label": "Sheikh Hamad Al-Durailem"
   },
-  "sleep-3-quls": {
-    "src": "/audio/dhikr/hisn-76.mp3",
+  "sleep-ikhlas": {
+    "src": "/audio/dhikr/hisn-70_ikhlas.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "sleep-falaq": {
+    "src": "/audio/dhikr/hisn-70_falaq.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
+  "sleep-nas": {
+    "src": "/audio/dhikr/hisn-70_nas.mp3",
     "source": "human-hisn",
     "label": "Sheikh Hamad Al-Durailem"
   },
   "sleep-fear-protection": {
-    "src": "/audio/dhikr/hisn-113.mp3",
+    "src": "/audio/dhikr/sleep-fear-protection.mp3",
     "source": "human-hisn",
     "label": "Sheikh Hamad Al-Durailem"
   },
@@ -180,19 +210,19 @@
     "label": "Mahmoud Khalil Al-Husary"
   },
   "salah-ikhlas": {
-    "src": "/audio/dhikr/qari-salah-ikhlas.mp3",
-    "source": "human-qari",
-    "label": "Mahmoud Khalil Al-Husary"
+    "src": "/audio/dhikr/hisn-70_ikhlas.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
   },
   "salah-falaq": {
-    "src": "/audio/dhikr/qari-salah-falaq.mp3",
-    "source": "human-qari",
-    "label": "Mahmoud Khalil Al-Husary"
+    "src": "/audio/dhikr/hisn-70_falaq.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
   },
   "salah-nas": {
-    "src": "/audio/dhikr/qari-salah-nas.mp3",
-    "source": "human-qari",
-    "label": "Mahmoud Khalil Al-Husary"
+    "src": "/audio/dhikr/hisn-70_nas.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
   },
   "morning-opening-nimah": {
     "src": "/audio/dhikr/chirp-morning-opening-nimah.mp3",

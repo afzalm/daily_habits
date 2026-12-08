@@ -67,15 +67,45 @@ export const ADHKAR_ITEMS: DhikrItem[] = [
     targetCount: 1,
   },
   {
-    id: 'morning-3-quls',
+    id: 'morning-ikhlas',
     category: 'morning',
-    title: 'Al-Ikhlāṣ, Al-Falaq & An-Nās',
+    title: 'Sūrah Al-Ikhlāṣ (112) — Morning',
+    bismillah: true,
     arabic:
       'قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ',
-    transliteration: 'Recite Sūrah Al-Ikhlāṣ, Al-Falaq, and An-Nās three times.',
+    transliteration:
+      'Qul huwallāhu aḥad. Allāhuṣ-ṣamad. Lam yalid wa lam yūlad. Wa lam yakul-lahu kufuwan aḥad.',
     translation:
-      'Reciting them three times in the morning and evening suffices against every harm.',
-    reference: 'Abu Dawud 5082 · Tirmidhi 3575',
+      'Reciting Al-Ikhlāṣ, Al-Falaq, and An-Nās three times in the morning and evening suffices against every harm (Abu Dawud 5082 · Tirmidhi 3575).',
+    reference: 'Sūrah Al-Ikhlāṣ 112:1–4 · Abu Dawud 5082',
+    targetCount: 3,
+  },
+  {
+    id: 'morning-falaq',
+    category: 'morning',
+    title: 'Sūrah Al-Falaq (113) — Morning',
+    bismillah: true,
+    arabic:
+      'قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ',
+    transliteration:
+      'Qul aʿūdhu bi-rabbil-falaq. Min sharri mā khalaq. Wa min sharri ghāsiqin idhā waqab. Wa min sharrin-naffāthāti fil-ʿuqad. Wa min sharri ḥāsidin idhā ḥasad.',
+    translation:
+      'Say, I seek refuge in the Lord of daybreak from the evil of what He created, from the darkness when it settles, from the blowers in knots, and from the envier when he envies.',
+    reference: 'Sūrah Al-Falaq 113:1–5 · Abu Dawud 5082',
+    targetCount: 3,
+  },
+  {
+    id: 'morning-nas',
+    category: 'morning',
+    title: 'Sūrah An-Nās (114) — Morning',
+    bismillah: true,
+    arabic:
+      'قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ',
+    transliteration:
+      'Qul aʿūdhu bi-rabbin-nās. Malikin-nās. Ilāhin-nās. Min sharril-waswāsil-khannās. Alladhī yuwaswisu fī ṣudūrin-nās. Minal-jinnati wan-nās.',
+    translation:
+      'Say, I seek refuge in the Lord of mankind, the Sovereign of mankind, the God of mankind, from the evil of the retreating whisperer who whispers into the breasts of mankind, from among the jinn and mankind.',
+    reference: 'Sūrah An-Nās 114:1–6 · Abu Dawud 5082',
     targetCount: 3,
   },
   {
@@ -302,15 +332,45 @@ export const ADHKAR_ITEMS: DhikrItem[] = [
     targetCount: 3,
   },
   {
-    id: 'evening-muawwidhat',
+    id: 'evening-ikhlas',
     category: 'evening',
-    title: 'Al-Ikhlāṣ, Al-Falaq & An-Nās',
+    title: 'Sūrah Al-Ikhlāṣ (112) — Evening',
+    bismillah: true,
     arabic:
       'قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ',
-    transliteration: 'Recite Sūrah Al-Ikhlāṣ, Al-Falaq, and An-Nās three times.',
+    transliteration:
+      'Qul huwallāhu aḥad. Allāhuṣ-ṣamad. Lam yalid wa lam yūlad. Wa lam yakul-lahu kufuwan aḥad.',
     translation:
-      'Reciting them three times in the morning and evening suffices against everything.',
-    reference: 'Abu Dawud 5082 · Tirmidhi 3575',
+      'Reciting Al-Ikhlāṣ, Al-Falaq, and An-Nās three times in the morning and evening suffices against everything (Abu Dawud 5082 · Tirmidhi 3575).',
+    reference: 'Sūrah Al-Ikhlāṣ 112:1–4 · Abu Dawud 5082',
+    targetCount: 3,
+  },
+  {
+    id: 'evening-falaq',
+    category: 'evening',
+    title: 'Sūrah Al-Falaq (113) — Evening',
+    bismillah: true,
+    arabic:
+      'قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ',
+    transliteration:
+      'Qul aʿūdhu bi-rabbil-falaq. Min sharri mā khalaq. Wa min sharri ghāsiqin idhā waqab. Wa min sharrin-naffāthāti fil-ʿuqad. Wa min sharri ḥāsidin idhā ḥasad.',
+    translation:
+      'Say, I seek refuge in the Lord of daybreak from the evil of what He created, from the darkness when it settles, from the blowers in knots, and from the envier when he envies.',
+    reference: 'Sūrah Al-Falaq 113:1–5 · Abu Dawud 5082',
+    targetCount: 3,
+  },
+  {
+    id: 'evening-nas',
+    category: 'evening',
+    title: 'Sūrah An-Nās (114) — Evening',
+    bismillah: true,
+    arabic:
+      'قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ',
+    transliteration:
+      'Qul aʿūdhu bi-rabbin-nās. Malikin-nās. Ilāhin-nās. Min sharril-waswāsil-khannās. Alladhī yuwaswisu fī ṣudūrin-nās. Minal-jinnati wan-nās.',
+    translation:
+      'Say, I seek refuge in the Lord of mankind, the Sovereign of mankind, the God of mankind, from the evil of the retreating whisperer who whispers into the breasts of mankind, from among the jinn and mankind.',
+    reference: 'Sūrah An-Nās 114:1–6 · Abu Dawud 5082',
     targetCount: 3,
   },
   {
@@ -409,8 +469,9 @@ export const ADHKAR_ITEMS: DhikrItem[] = [
     id: 'salah-ikhlas',
     category: 'after-prayer',
     title: 'Sūrah Al-Ikhlāṣ (112)',
+    bismillah: true,
     arabic:
-      'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ',
+      'قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ',
     transliteration:
       'Qul huwallāhu aḥad. Allāhuṣ-ṣamad. Lam yalid wa lam yūlad. Wa lam yakul-lahu kufuwan aḥad.',
     translation:
@@ -422,8 +483,9 @@ export const ADHKAR_ITEMS: DhikrItem[] = [
     id: 'salah-falaq',
     category: 'after-prayer',
     title: 'Sūrah Al-Falaq (113)',
+    bismillah: true,
     arabic:
-      'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ',
+      'قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ',
     transliteration:
       'Qul aʿūdhu bi-rabbil-falaq. Min sharri mā khalaq. Wa min sharri ghāsiqin idhā waqab. Wa min sharrin-naffāthāti fil-ʿuqad. Wa min sharri ḥāsidin idhā ḥasad.',
     translation:
@@ -435,8 +497,9 @@ export const ADHKAR_ITEMS: DhikrItem[] = [
     id: 'salah-nas',
     category: 'after-prayer',
     title: 'Sūrah An-Nās (114)',
+    bismillah: true,
     arabic:
-      'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ',
+      'قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ',
     transliteration:
       'Qul aʿūdhu bi-rabbin-nās. Malikin-nās. Ilāhin-nās. Min sharril-waswāsil-khannās. Alladhī yuwaswisu fī ṣudūrin-nās. Minal-jinnati wan-nās.',
     translation:
@@ -473,15 +536,45 @@ export const ADHKAR_ITEMS: DhikrItem[] = [
     targetCount: 1,
   },
   {
-    id: 'sleep-3-quls',
+    id: 'sleep-ikhlas',
     category: 'bedtime',
-    title: '3 Quls & Wiping Over the Body',
+    title: 'Sūrah Al-Ikhlāṣ (112) — Before Sleep',
+    bismillah: true,
     arabic:
-      'قُلْ هُوَ اللَّهُ أَحَدٌ ۝ قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ قُلْ أَعُوذُ بِرَبِّ النَّاسِ',
+      'قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ',
     transliteration:
-      'Cup your palms, blow gently, recite Al-Ikhlāṣ, Al-Falaq, and An-Nās, and wipe over your head, face, and body three times.',
-    translation: 'The nightly Sunnah of the Prophet ﷺ reported by ʿĀʾishah (RA).',
-    reference: 'Sahih al-Bukhari 5017',
+      'Qul huwallāhu aḥad. Allāhuṣ-ṣamad. Lam yalid wa lam yūlad. Wa lam yakul-lahu kufuwan aḥad.',
+    translation:
+      'Cup your palms, blow gently, recite Al-Ikhlāṣ, Al-Falaq, and An-Nās, and wipe over your head, face, and body three times (Sahih al-Bukhari 5017).',
+    reference: 'Sūrah Al-Ikhlāṣ 112:1–4 · Sahih al-Bukhari 5017',
+    targetCount: 3,
+  },
+  {
+    id: 'sleep-falaq',
+    category: 'bedtime',
+    title: 'Sūrah Al-Falaq (113) — Before Sleep',
+    bismillah: true,
+    arabic:
+      'قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ',
+    transliteration:
+      'Qul aʿūdhu bi-rabbil-falaq. Min sharri mā khalaq. Wa min sharri ghāsiqin idhā waqab. Wa min sharrin-naffāthāti fil-ʿuqad. Wa min sharri ḥāsidin idhā ḥasad.',
+    translation:
+      'Say, I seek refuge in the Lord of daybreak from the evil of what He created, from the darkness when it settles, from the blowers in knots, and from the envier when he envies.',
+    reference: 'Sūrah Al-Falaq 113:1–5 · Sahih al-Bukhari 5017',
+    targetCount: 3,
+  },
+  {
+    id: 'sleep-nas',
+    category: 'bedtime',
+    title: 'Sūrah An-Nās (114) — Before Sleep',
+    bismillah: true,
+    arabic:
+      'قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ',
+    transliteration:
+      'Qul aʿūdhu bi-rabbin-nās. Malikin-nās. Ilāhin-nās. Min sharril-waswāsil-khannās. Alladhī yuwaswisu fī ṣudūrin-nās. Minal-jinnati wan-nās.',
+    translation:
+      'Say, I seek refuge in the Lord of mankind, the Sovereign of mankind, the God of mankind, from the evil of the retreating whisperer who whispers into the breasts of mankind, from among the jinn and mankind.',
+    reference: 'Sūrah An-Nās 114:1–6 · Sahih al-Bukhari 5017',
     targetCount: 3,
   },
   {

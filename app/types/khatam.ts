@@ -144,6 +144,7 @@ export interface DhikrItem {
   id: string
   category: DhikrCategory
   title: string
+  bismillah?: boolean
   arabic: string
   transliteration: string
   translation: string
