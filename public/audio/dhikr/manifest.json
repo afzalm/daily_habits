@@ -114,6 +114,11 @@
     "source": "human-hisn",
     "label": "Sheikh Hamad Al-Durailem"
   },
+  "salah-salam": {
+    "src": "/audio/dhikr/hisn-66.mp3",
+    "source": "human-hisn",
+    "label": "Sheikh Hamad Al-Durailem"
+  },
   "salah-subhanallah": {
     "src": "/audio/dhikr/hisn-69.mp3",
     "source": "human-hisn",
@@ -136,11 +141,6 @@
   },
   "salah-kursi": {
     "src": "/audio/dhikr/hisn-71.mp3",
-    "source": "human-hisn",
-    "label": "Sheikh Hamad Al-Durailem"
-  },
-  "salah-muawwidhat": {
-    "src": "/audio/dhikr/hisn-70.mp3",
     "source": "human-hisn",
     "label": "Sheikh Hamad Al-Durailem"
   },
@@ -176,6 +176,21 @@
   },
   "habit-quran": {
     "src": "/audio/dhikr/qari-habit-quran.mp3",
+    "source": "human-qari",
+    "label": "Mahmoud Khalil Al-Husary"
+  },
+  "salah-ikhlas": {
+    "src": "/audio/dhikr/qari-salah-ikhlas.mp3",
+    "source": "human-qari",
+    "label": "Mahmoud Khalil Al-Husary"
+  },
+  "salah-falaq": {
+    "src": "/audio/dhikr/qari-salah-falaq.mp3",
+    "source": "human-qari",
+    "label": "Mahmoud Khalil Al-Husary"
+  },
+  "salah-nas": {
+    "src": "/audio/dhikr/qari-salah-nas.mp3",
     "source": "human-qari",
     "label": "Mahmoud Khalil Al-Husary"
   },

@@ -27,7 +27,7 @@ const {
 
 const { settings, prayers, nextPrayer, recommendedDhikrCategory, hijri, fastingReminders } = usePrayerAndHijri()
 const { chapters, ensureIndexLoaded, describeRange } = useQuranBundle()
-const { playingId: dhikrPlayingId, hasAudio: hasDhikrAudio, togglePlay: toggleDhikrAudio } = useDhikrAudio()
+const { playingId: dhikrPlayingId, isPreparing: isPreparingDhikr, prepareSeconds: dhikrPrepareSeconds, hasAudio: hasDhikrAudio, togglePlay: toggleDhikrAudio } = useDhikrAudio()
 
 onMounted(() => {
   ensureIndexLoaded()
@@ -80,7 +80,7 @@ function completeCurrentSlice() {
           class="btn"
           @click="toggleDhikrAudio('khatam-dua')"
         >
-          {{ dhikrPlayingId === 'khatam-dua' ? 'Stop Duʿāʾ' : 'Listen to Duʿāʾ' }}
+          {{ dhikrPlayingId === 'khatam-dua' ? (isPreparingDhikr ? `Starting in ${dhikrPrepareSeconds}s…` : 'Stop Duʿāʾ') : 'Listen to Duʿāʾ' }}
         </button>
         <button type="button" class="btn btn-mint" @click="recordKhatamAndStartNext">
           Log Khatam &amp; Start Next

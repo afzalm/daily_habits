@@ -12,7 +12,7 @@ const router = useRouter()
 
 const { getDhikrCount, incrementDhikr, resetDhikrCategory, categoryProgress } = useKhatamStore()
 const { recommendedDhikrCategory } = usePrayerAndHijri()
-const { playingId, audioError, hasAudio, getEntry, togglePlay, stop: stopDhikrAudio } = useDhikrAudio()
+const { playingId, isPreparing, prepareSeconds, audioError, hasAudio, getEntry, togglePlay, stop: stopDhikrAudio } = useDhikrAudio()
 
 const TABS: Array<{ id: DhikrCategory; label: string }> = [
   { id: 'morning', label: 'Morning (Ṣabāḥ)' },
@@ -139,7 +139,7 @@ const progress = computed(() => categoryProgress(activeTab.value))
             :class="{ 'btn-primary': playingId === 'khatam-dua' }"
             @click="togglePlay('khatam-dua')"
           >
-            {{ playingId === 'khatam-dua' ? 'Stop' : 'Listen' }}
+            {{ playingId === 'khatam-dua' ? (isPreparing ? `Starting in ${prepareSeconds}s…` : 'Stop') : 'Listen' }}
           </button>
           <NuxtLink to="/read?page=604&count=1#dua-khatam" class="btn btn-sm btn-primary">
             Open After Sūrah An-Nās
@@ -175,7 +175,7 @@ const progress = computed(() => categoryProgress(activeTab.value))
                 :aria-label="playingId === item.id ? `Stop ${item.title}` : `Listen to ${item.title}`"
                 @click.stop="togglePlay(item.id)"
               >
-                {{ playingId === item.id ? 'Stop' : 'Listen' }}
+                {{ playingId === item.id ? (isPreparing ? `Starting in ${prepareSeconds}s…` : 'Stop') : 'Listen' }}
               </button>
               <span class="badge badge-card num">
                 {{ getDhikrCount(item.id) }} / {{ item.targetCount }}

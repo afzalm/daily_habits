@@ -40,6 +40,8 @@ const {
 
 const {
   isPlaying,
+  isPreparing: isPreparingQari,
+  prepareSeconds: qariPrepareSeconds,
   isPlayingWord,
   currentVerseKey,
   audioError,
@@ -52,6 +54,8 @@ const {
 
 const {
   playingId: dhikrPlayingId,
+  isPreparing: isPreparingDhikr,
+  prepareSeconds: dhikrPrepareSeconds,
   hasAudio: hasDhikrAudio,
   togglePlay: toggleDhikrAudio,
 } = useDhikrAudio()
@@ -498,7 +502,7 @@ function markPortionAndContinue() {
         <div v-if="plan.readingMode === 'listen'" class="row-between">
           <div class="row">
             <button type="button" class="btn btn-primary btn-sm" @click="toggleListen(0)">
-              {{ isPlaying ? 'Stop Audio' : 'Play Page' }}
+              {{ isPlaying ? (isPreparingQari ? `Starting in ${qariPrepareSeconds}s…` : 'Stop Audio') : 'Play Page' }}
             </button>
             <select
               aria-label="Select Qari"
@@ -699,7 +703,7 @@ function markPortionAndContinue() {
                   :class="{ 'btn-primary': dhikrPlayingId === 'khatam-dua' }"
                   @click="toggleDhikrAudio('khatam-dua')"
                 >
-                  {{ dhikrPlayingId === 'khatam-dua' ? 'Stop' : 'Listen' }}
+                  {{ dhikrPlayingId === 'khatam-dua' ? (isPreparingDhikr ? `Starting in ${dhikrPrepareSeconds}s…` : 'Stop') : 'Listen' }}
                 </button>
                 <span class="badge badge-card">After Sūrah An-Nās</span>
               </div>

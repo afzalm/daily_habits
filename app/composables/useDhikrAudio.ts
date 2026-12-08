@@ -9,11 +9,7 @@ export interface DhikrAudioEntry {
 type DhikrManifest = Record<string, DhikrAudioEntry>
 
 let manifestCache: DhikrManifest | null = null
-const WARMUP_MS = 320
-
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms))
-}
+const WARMUP_SECONDS = 3
 
 function waitForAudioReady(el: HTMLAudioElement): Promise<void> {
   if (el.readyState >= 3) return Promise.resolve()
@@ -30,13 +26,15 @@ function waitForAudioReady(el: HTMLAudioElement): Promise<void> {
     el.addEventListener('canplay', done, { once: true })
     el.addEventListener('canplaythrough', done, { once: true })
     el.addEventListener('error', done, { once: true })
-    setTimeout(done, 3500)
+    setTimeout(done, 4500)
   })
 }
 
 export function useDhikrAudio() {
   const manifest = ref<DhikrManifest>(manifestCache || {})
   const playingId = ref<string | null>(null)
+  const isPreparing = ref(false)
+  const prepareSeconds = ref(0)
   const audioError = ref<string | null>(null)
 
   let audioEl: HTMLAudioElement | null = null
@@ -59,12 +57,38 @@ export function useDhikrAudio() {
 
   function stop() {
     cancelled = true
+    isPreparing.value = false
+    prepareSeconds.value = 0
     if (audioEl) {
       audioEl.pause()
       audioEl.src = ''
       audioEl = null
     }
     playingId.value = null
+  }
+
+  function waitWarmupSeconds(seconds = WARMUP_SECONDS): Promise<boolean> {
+    return new Promise((resolve) => {
+      isPreparing.value = true
+      prepareSeconds.value = seconds
+      const timer = setInterval(() => {
+        if (cancelled) {
+          clearInterval(timer)
+          isPreparing.value = false
+          prepareSeconds.value = 0
+          resolve(false)
+          return
+        }
+        if (prepareSeconds.value > 1) {
+          prepareSeconds.value -= 1
+        } else {
+          clearInterval(timer)
+          isPreparing.value = false
+          prepareSeconds.value = 0
+          resolve(true)
+        }
+      }, 1000)
+    })
   }
 
   function hasAudio(id: string): boolean {
@@ -101,8 +125,8 @@ export function useDhikrAudio() {
 
     try {
       el.load()
-      await Promise.all([waitForAudioReady(el), sleep(WARMUP_MS)])
-      if (cancelled || playingId.value !== id) return
+      const [ok] = await Promise.all([waitWarmupSeconds(WARMUP_SECONDS), waitForAudioReady(el)])
+      if (!ok || cancelled || playingId.value !== id) return
       el.currentTime = 0
       await el.play()
     } catch {
@@ -119,6 +143,8 @@ export function useDhikrAudio() {
   return {
     manifest,
     playingId,
+    isPreparing,
+    prepareSeconds,
     audioError,
     hasAudio,
     getEntry,

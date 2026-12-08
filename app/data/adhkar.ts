@@ -330,15 +330,25 @@ export const ADHKAR_ITEMS: DhikrItem[] = [
   {
     id: 'salah-istighfar',
     category: 'after-prayer',
-    title: 'Istighfār & Peace',
-    arabic:
-      'أَسْتَغْفِرُ اللَّهَ (ثَلَاثًا) اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ',
-    transliteration:
-      'Astaghfirullāh (3×). Allāhumma antas-salāmu wa minkas-salām, tabārakta yā dhal-jalāli wal-ikrām.',
-    translation:
-      'I seek Allah’s forgiveness. O Allah, You are Peace and from You comes peace. Blessed are You, O Possessor of majesty and honor.',
+    title: 'Istighfār (After Ṣalāh)',
+    arabic: 'أَسْتَغْفِرُ اللَّهَ',
+    transliteration: 'Astaghfirullāh.',
+    translation: 'I seek the forgiveness of Allah.',
     reference: 'Sahih Muslim 591',
     targetCount: 3,
+  },
+  {
+    id: 'salah-salam',
+    category: 'after-prayer',
+    title: 'Allāhumma Antas-Salām',
+    arabic:
+      'اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ',
+    transliteration:
+      'Allāhumma antas-salāmu wa minkas-salām, tabārakta yā dhal-jalāli wal-ikrām.',
+    translation:
+      'O Allah, You are Peace and from You comes peace. Blessed are You, O Possessor of majesty and honor.',
+    reference: 'Sahih Muslim 591',
+    targetCount: 1,
   },
   {
     id: 'salah-subhanallah',
@@ -396,16 +406,42 @@ export const ADHKAR_ITEMS: DhikrItem[] = [
     targetCount: 1,
   },
   {
-    id: 'salah-muawwidhat',
+    id: 'salah-ikhlas',
     category: 'after-prayer',
-    title: 'Muʿawwidhāt (3 Quls after Ṣalāh)',
+    title: 'Sūrah Al-Ikhlāṣ (112)',
     arabic:
-      'قُلْ هُوَ اللَّهُ أَحَدٌ ۝ قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ قُلْ أَعُوذُ بِرَبِّ النَّاسِ',
+      'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ',
     transliteration:
-      'Recite Al-Ikhlāṣ, Al-Falaq, and An-Nās once after Dhuhr, Asr, and Isha — and three times after Fajr and Maghrib.',
+      'Qul huwallāhu aḥad. Allāhuṣ-ṣamad. Lam yalid wa lam yūlad. Wa lam yakul-lahu kufuwan aḥad.',
     translation:
-      'The Messenger of Allah ﷺ instructed ʿUqbah ibn ʿĀmir to recite the Muʿawwidhāt after every prayer.',
-    reference: 'Abu Dawud · Tirmidhi',
+      'Say, He is Allah, the One. Allah, the Eternal Refuge. He neither begets nor is born, nor is there to Him any equivalent. (Recite once after Dhuhr, Asr, Isha; 3× after Fajr and Maghrib.)',
+    reference: 'Sūrah Al-Ikhlāṣ 112:1–4 · Abu Dawud · Tirmidhi',
+    targetCount: 1,
+  },
+  {
+    id: 'salah-falaq',
+    category: 'after-prayer',
+    title: 'Sūrah Al-Falaq (113)',
+    arabic:
+      'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ',
+    transliteration:
+      'Qul aʿūdhu bi-rabbil-falaq. Min sharri mā khalaq. Wa min sharri ghāsiqin idhā waqab. Wa min sharrin-naffāthāti fil-ʿuqad. Wa min sharri ḥāsidin idhā ḥasad.',
+    translation:
+      'Say, I seek refuge in the Lord of daybreak from the evil of what He created, from the darkness when it settles, from the blowers in knots, and from the envier when he envies.',
+    reference: 'Sūrah Al-Falaq 113:1–5 · Abu Dawud · Tirmidhi',
+    targetCount: 1,
+  },
+  {
+    id: 'salah-nas',
+    category: 'after-prayer',
+    title: 'Sūrah An-Nās (114)',
+    arabic:
+      'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ',
+    transliteration:
+      'Qul aʿūdhu bi-rabbin-nās. Malikin-nās. Ilāhin-nās. Min sharril-waswāsil-khannās. Alladhī yuwaswisu fī ṣudūrin-nās. Minal-jinnati wan-nās.',
+    translation:
+      'Say, I seek refuge in the Lord of mankind, the Sovereign of mankind, the God of mankind, from the evil of the retreating whisperer who whispers into the breasts of mankind, from among the jinn and mankind.',
+    reference: 'Sūrah An-Nās 114:1–6 · Abu Dawud · Tirmidhi',
     targetCount: 1,
   },
 

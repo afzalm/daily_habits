@@ -40,12 +40,12 @@ const HISN_MAP = {
   'evening-muawwidhat': '76.mp3',
   'evening-salawat': '98.mp3',
   'salah-istighfar': '66.mp3',
+  'salah-salam': '66.mp3',
   'salah-subhanallah': '69.mp3',
   'salah-alhamdulillah': '69.mp3',
   'salah-allahu-akbar': '69.mp3',
   'salah-completion': '92.mp3',
   'salah-kursi': '71.mp3',
-  'salah-muawwidhat': '70.mp3',
   'sleep-kursi': '75.mp3',
   'sleep-3-quls': '76.mp3',
   'sleep-fear-protection': '113.mp3',
@@ -68,6 +68,27 @@ const QURAN_MAP = {
     [2, 286],
   ],
   'habit-quran': [[17, 82]],
+  'salah-ikhlas': [
+    [112, 1],
+    [112, 2],
+    [112, 3],
+    [112, 4],
+  ],
+  'salah-falaq': [
+    [113, 1],
+    [113, 2],
+    [113, 3],
+    [113, 4],
+    [113, 5],
+  ],
+  'salah-nas': [
+    [114, 1],
+    [114, 2],
+    [114, 3],
+    [114, 4],
+    [114, 5],
+    [114, 6],
+  ],
 }
 
 /** Items without a Hisn al-Muslim/Quran MP3 -> synthesized with Google Cloud Chirp 3 HD when API key is set */
