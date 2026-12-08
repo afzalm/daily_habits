@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { onMounted, watch } from 'vue'
+import { onMounted, watch, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useKhatamStore } from '~/composables/useKhatamStore'
 import { usePrayerAndHijri } from '~/composables/usePrayerAndHijri'
 import { useQuranBundle } from '~/composables/useQuranBundle'
 import { usePwaInstall } from '~/composables/usePwaInstall'
+import { useDhikrAudio } from '~/composables/useDhikrAudio'
+import { useQariAudio } from '~/composables/useQariAudio'
 import { useAnalytics } from '~/composables/useAnalytics'
 
 const route = useRoute()
@@ -12,7 +14,11 @@ const { plan, toggleTheme } = useKhatamStore()
 const { hijri, nextPrayer } = usePrayerAndHijri()
 const { ensureIndexLoaded } = useQuranBundle()
 const { canPromptNative, isIos, showInstallBanner, showManualSteps, installApp, dismissBanner } = usePwaInstall()
+const { playingId: dhikrPlayingId } = useDhikrAudio()
+const { isPlaying: qariIsPlaying } = useQariAudio()
 const { trackEvent, trackPageView } = useAnalytics()
+
+const hasActiveAudio = computed(() => Boolean(dhikrPlayingId.value || qariIsPlaying.value))
 
 onMounted(() => {
   ensureIndexLoaded()
@@ -33,7 +39,7 @@ function onToggleTheme() {
 </script>
 
 <template>
-  <div class="app-shell">
+  <div class="app-shell" :class="{ 'app-shell--with-audio': hasActiveAudio }">
     <header class="topbar">
       <div class="topbar-top">
         <NuxtLink to="/" class="topbar-brand">
@@ -155,6 +161,9 @@ function onToggleTheme() {
     <main>
       <NuxtPage />
     </main>
+
+    <!-- Persistent Bottom Audio Player (stays active across page switches) -->
+    <GlobalAudioBar />
 
     <!-- Native-feel Mobile Bottom Tab Bar -->
     <nav class="mobile-tabbar" aria-label="Mobile navigation">

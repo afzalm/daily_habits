@@ -1,4 +1,4 @@
-import { ref, onBeforeUnmount } from 'vue'
+import { ref } from 'vue'
 import type { CompactVerse } from '~/types/khatam'
 
 export interface ReciterOption {
@@ -16,6 +16,19 @@ export const RECITERS: ReciterOption[] = [
 const AUDIO_CACHE_NAME = 'khatam-qari-audio-v1'
 const WARMUP_MS = 1000
 const WORD_WARMUP_MS = 350
+
+// Module-level singleton state so Mushaf recitation continues across page navigation
+const isPlaying = ref(false)
+const isPlayingWord = ref(false)
+const currentVerseKey = ref<string | null>(null)
+const currentPageNum = ref<number | null>(null)
+const audioError = ref<string | null>(null)
+const playbackRate = ref(1)
+
+let audioEl: HTMLAudioElement | null = null
+let wordAudioEl: HTMLAudioElement | null = null
+let cancelled = false
+let wordCancelled = false
 
 export function buildAyahAudioUrl(reciterId: string, surah: number, ayah: number): string {
   const s = String(surah).padStart(3, '0')
@@ -54,17 +67,6 @@ function waitForAudioReady(el: HTMLAudioElement): Promise<void> {
 }
 
 export function useQariAudio() {
-  const isPlaying = ref(false)
-  const isPlayingWord = ref(false)
-  const currentVerseKey = ref<string | null>(null)
-  const audioError = ref<string | null>(null)
-  const playbackRate = ref(1)
-
-  let audioEl: HTMLAudioElement | null = null
-  let wordAudioEl: HTMLAudioElement | null = null
-  let cancelled = false
-  let wordCancelled = false
-
   function stop() {
     cancelled = true
     if (audioEl) {
@@ -74,6 +76,7 @@ export function useQariAudio() {
     }
     isPlaying.value = false
     currentVerseKey.value = null
+    currentPageNum.value = null
   }
 
   function stopWord() {
@@ -152,6 +155,7 @@ export function useQariAudio() {
         if (cancelled) break
         const v = verses[i]!
         currentVerseKey.value = v.k
+        currentPageNum.value = v.p
         const url = buildAyahAudioUrl(reciterId, v.s, v.a)
         const src = await resolveAudioSrc(url)
         await playUrl(src, playbackRate.value, isFirst)
@@ -165,6 +169,7 @@ export function useQariAudio() {
       if (!cancelled) {
         isPlaying.value = false
         currentVerseKey.value = null
+        currentPageNum.value = null
       }
     }
   }
@@ -226,15 +231,11 @@ export function useQariAudio() {
     }
   }
 
-  onBeforeUnmount(() => {
-    stop()
-    stopWord()
-  })
-
   return {
     isPlaying,
     isPlayingWord,
     currentVerseKey,
+    currentPageNum,
     audioError,
     playbackRate,
     playVerses,

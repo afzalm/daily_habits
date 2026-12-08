@@ -1,4 +1,5 @@
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref, onMounted } from 'vue'
+import { ADHKAR_ITEMS, KHATAM_DUA } from '~/data/adhkar'
 import type { DhikrCategory, DhikrItem } from '~/types/khatam'
 
 export interface DhikrAudioEntry {
@@ -21,6 +22,21 @@ let manifestCache: DhikrManifest | null = null
 const WARMUP_MS = 1000
 const GAP_BETWEEN_REPEATS_MS = 350
 const GAP_BETWEEN_ITEMS_MS = 700
+
+// Module-level singleton state so playback continues across page navigation
+const manifest = ref<DhikrManifest>(manifestCache || {})
+const playingId = ref<string | null>(null)
+const playingTitle = ref<string>('')
+const playingCategory = ref<DhikrCategory | null>(null)
+const isPlayingAll = ref(false)
+const currentRepeat = ref(0)
+const currentTarget = ref(0)
+const checkpoint = ref<PlayAllCheckpoint | null>(null)
+const audioError = ref<string | null>(null)
+
+let audioEl: HTMLAudioElement | null = null
+let cancelled = false
+let manifestLoading = false
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
@@ -45,23 +61,25 @@ function waitForAudioReady(el: HTMLAudioElement): Promise<void> {
   })
 }
 
+function resolveItemMeta(id: string): { title: string; category: DhikrCategory | null } {
+  if (id === 'khatam-dua') {
+    return { title: KHATAM_DUA.title, category: null }
+  }
+  const found = ADHKAR_ITEMS.find((i) => i.id === id)
+  return {
+    title: found?.title || 'Adhkār',
+    category: found?.category || null,
+  }
+}
+
 export function useDhikrAudio() {
-  const manifest = ref<DhikrManifest>(manifestCache || {})
-  const playingId = ref<string | null>(null)
-  const isPlayingAll = ref(false)
-  const currentRepeat = ref(0)
-  const currentTarget = ref(0)
-  const checkpoint = ref<PlayAllCheckpoint | null>(null)
-  const audioError = ref<string | null>(null)
-
-  let audioEl: HTMLAudioElement | null = null
-  let cancelled = false
-
   async function ensureManifest() {
     if (manifestCache) {
       manifest.value = manifestCache
       return
     }
+    if (manifestLoading) return
+    manifestLoading = true
     try {
       const res = await fetch('/audio/dhikr/manifest.json', { cache: 'no-store' })
       if (!res.ok) return
@@ -69,20 +87,21 @@ export function useDhikrAudio() {
       manifest.value = manifestCache
     } catch {
       // Manifest not generated yet; fail silently
+    } finally {
+      manifestLoading = false
     }
   }
 
-  function stop(preserveCheckpoint = false) {
+  function stop(_preserveCheckpoint = false) {
     cancelled = true
-    if (!preserveCheckpoint && !isPlayingAll.value) {
-      // keep existing checkpoint unless explicitly cleared
-    }
     if (audioEl) {
       audioEl.pause()
       audioEl.src = ''
       audioEl = null
     }
     playingId.value = null
+    playingTitle.value = ''
+    playingCategory.value = null
     isPlayingAll.value = false
     currentRepeat.value = 0
     currentTarget.value = 0
@@ -142,7 +161,10 @@ export function useDhikrAudio() {
     const entry = manifest.value[id]
     if (!entry?.src) return
 
+    const meta = resolveItemMeta(id)
     playingId.value = id
+    playingTitle.value = meta.title
+    playingCategory.value = meta.category
     try {
       await playClipOnce(entry.src, true)
     } catch {
@@ -152,6 +174,8 @@ export function useDhikrAudio() {
     } finally {
       if (!cancelled && playingId.value === id) {
         playingId.value = null
+        playingTitle.value = ''
+        playingCategory.value = null
       }
     }
   }
@@ -192,6 +216,8 @@ export function useDhikrAudio() {
         if (!entry?.src) continue
 
         playingId.value = item.id
+        playingTitle.value = item.title
+        playingCategory.value = item.category
         const repeats = Math.max(1, item.targetCount || 1)
         currentTarget.value = repeats
         const firstRep = i === startIndex ? Math.min(repeats, startRepeat) : 1
@@ -247,6 +273,8 @@ export function useDhikrAudio() {
     } finally {
       if (!cancelled) {
         playingId.value = null
+        playingTitle.value = ''
+        playingCategory.value = null
         isPlayingAll.value = false
         currentRepeat.value = 0
         currentTarget.value = 0
@@ -255,11 +283,12 @@ export function useDhikrAudio() {
   }
 
   onMounted(ensureManifest)
-  onBeforeUnmount(() => stop(true))
 
   return {
     manifest,
     playingId,
+    playingTitle,
+    playingCategory,
     isPlayingAll,
     currentRepeat,
     currentTarget,

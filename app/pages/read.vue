@@ -219,7 +219,6 @@ function openSearchResult(item: QuickJumpItem) {
 }
 
 async function loadCurrentSlice() {
-  stopAudio()
   stopWord()
   stopVoice()
   selectedWord.value = null
