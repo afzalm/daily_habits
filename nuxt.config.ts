@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url'
 
 const baseURL = process.env.NUXT_APP_BASE_URL || '/'
+const gaMeasurementId = process.env.NUXT_PUBLIC_GA_ID || 'G-ZE7QBKT2MP'
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-09-01',
@@ -45,6 +46,15 @@ export default defineNuxtConfig({
         {
           rel: 'stylesheet',
           href: 'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Noto+Naskh+Arabic:wght@400;600;700&family=Scheherazade+New:wght@400;700&display=swap',
+        },
+      ],
+      script: [
+        {
+          src: `https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`,
+          async: true,
+        },
+        {
+          innerHTML: `window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag('js', new Date());\ngtag('config', '${gaMeasurementId}');`,
         },
       ],
     },

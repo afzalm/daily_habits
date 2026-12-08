@@ -5,30 +5,61 @@ import { ADHKAR_ITEMS, KHATAM_DUA } from '~/data/adhkar'
 import { useKhatamStore } from '~/composables/useKhatamStore'
 import { usePrayerAndHijri } from '~/composables/usePrayerAndHijri'
 import { useDhikrAudio } from '~/composables/useDhikrAudio'
+import { useAnalytics } from '~/composables/useAnalytics'
 import type { DhikrCategory } from '~/types/khatam'
 
 const route = useRoute()
 const router = useRouter()
 
-const { getDhikrCount, incrementDhikr, resetDhikrCategory, categoryProgress } = useKhatamStore()
+const { plan, updatePlan, getDhikrCount, incrementDhikr, resetDhikrCategory, categoryProgress } = useKhatamStore()
 const { recommendedDhikrCategory } = usePrayerAndHijri()
+const { trackEvent } = useAnalytics()
+
+function adjustFont(delta: number) {
+  const next = Math.min(2.6, Math.max(1.35, Number((plan.value.arabicFontRem + delta).toFixed(2))))
+  updatePlan({ arabicFontRem: next })
+}
 const {
   playingId,
   isPlayingAll,
   currentRepeat,
   currentTarget,
+  checkpoint,
   audioError,
   hasAudio,
   getEntry,
   togglePlay,
   playAll,
+  clearCheckpoint,
   stop: stopDhikrAudio,
 } = useDhikrAudio()
 
-function togglePlayAll() {
-  playAll(items.value, (item) => {
-    incrementDhikr(item.id, item.targetCount)
-  })
+const hasResumeCheckpoint = computed(
+  () => Boolean(checkpoint.value && checkpoint.value.category === activeTab.value && !isPlayingAll.value)
+)
+
+function startPlayAll(fromStart = false) {
+  if (isPlayingAll.value) {
+    stopDhikrAudio(true)
+    return
+  }
+  if (fromStart) {
+    clearCheckpoint()
+    trackEvent('dhikr_play_all_started', { category: activeTab.value })
+    playAll(items.value, (item) => {
+      incrementDhikr(item.id, item.targetCount)
+    })
+    return
+  }
+  const resume = hasResumeCheckpoint.value ? checkpoint.value : null
+  trackEvent(resume ? 'dhikr_play_all_resumed' : 'dhikr_play_all_started', { category: activeTab.value })
+  playAll(
+    items.value,
+    (item) => {
+      incrementDhikr(item.id, item.targetCount)
+    },
+    resume
+  )
 }
 
 const TABS: Array<{ id: DhikrCategory; label: string }> = [
@@ -65,6 +96,17 @@ function selectTab(tab: DhikrCategory) {
   activeTab.value = tab
   searchQuery.value = ''
   router.replace({ query: { tab } })
+  trackEvent('dhikr_tab_changed', { category: tab })
+}
+
+function onDhikrTap(id: string, target: number) {
+  incrementDhikr(id, target)
+  trackEvent('dhikr_tapped', { id, category: activeTab.value })
+}
+
+function onListenItem(id: string) {
+  togglePlay(id)
+  trackEvent('dhikr_audio_played', { id, category: activeTab.value })
 }
 
 const isSearching = computed(() => searchQuery.value.trim().length > 0)
@@ -110,14 +152,45 @@ const progress = computed(() => categoryProgress(activeTab.value))
         </div>
 
         <div class="row">
-          <button
-            v-if="items.some((i) => hasAudio(i.id))"
-            type="button"
-            class="btn btn-sm"
-            :class="isPlayingAll ? 'btn-mint' : 'btn-primary'"
-            @click="togglePlayAll"
-          >
-            {{ isPlayingAll ? `Stop All (${currentRepeat}/${currentTarget})` : 'Play All' }}
+          <template v-if="items.some((i) => hasAudio(i.id))">
+            <button
+              v-if="isPlayingAll"
+              type="button"
+              class="btn btn-sm btn-mint"
+              @click="startPlayAll()"
+            >
+              Stop All ({{ currentRepeat }}/{{ currentTarget }})
+            </button>
+            <template v-else-if="hasResumeCheckpoint && checkpoint">
+              <button
+                type="button"
+                class="btn btn-sm btn-primary"
+                @click="startPlayAll(false)"
+              >
+                Continue ({{ checkpoint.repeat }}/{{ checkpoint.target }})
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm"
+                @click="startPlayAll(true)"
+              >
+                Play from Start
+              </button>
+            </template>
+            <button
+              v-else
+              type="button"
+              class="btn btn-sm btn-primary"
+              @click="startPlayAll(true)"
+            >
+              Play All
+            </button>
+          </template>
+          <button type="button" class="btn btn-sm" aria-label="Decrease Arabic font size" @click="adjustFont(-0.15)">
+            A-
+          </button>
+          <button type="button" class="btn btn-sm" aria-label="Increase Arabic font size" @click="adjustFont(0.15)">
+            A+
           </button>
           <span class="badge badge-ok num">{{ progress.done }} / {{ progress.total }} done</span>
           <button type="button" class="btn btn-sm" @click="resetDhikrCategory(activeTab)">
@@ -185,9 +258,9 @@ const progress = computed(() => categoryProgress(activeTab.value))
         tabindex="0"
         class="dhikr-tap"
         :class="{ 'dhikr-tap--done': getDhikrCount(item.id) >= item.targetCount }"
-        @click="incrementDhikr(item.id, item.targetCount)"
-        @keydown.enter.prevent="incrementDhikr(item.id, item.targetCount)"
-        @keydown.space.prevent="incrementDhikr(item.id, item.targetCount)"
+        @click="onDhikrTap(item.id, item.targetCount)"
+        @keydown.enter.prevent="onDhikrTap(item.id, item.targetCount)"
+        @keydown.space.prevent="onDhikrTap(item.id, item.targetCount)"
       >
         <div class="stack" style="gap: var(--space-xs); flex: 1; min-width: 0;">
           <div class="row-between">
@@ -199,7 +272,7 @@ const progress = computed(() => categoryProgress(activeTab.value))
                 class="btn btn-sm"
                 :class="{ 'btn-primary': playingId === item.id }"
                 :aria-label="playingId === item.id ? `Stop ${item.title}` : `Listen to ${item.title}`"
-                @click.stop="togglePlay(item.id)"
+                @click.stop="onListenItem(item.id)"
               >
                 {{ playingId === item.id ? 'Stop' : 'Listen' }}
               </button>
@@ -211,7 +284,9 @@ const progress = computed(() => categoryProgress(activeTab.value))
           <p v-if="item.bismillah" class="bismillah" dir="rtl">
             بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
           </p>
-          <p class="arabic-text arabic-text--compact">{{ item.arabic }}</p>
+          <p class="arabic-text arabic-text--compact" :style="{ fontSize: `${Math.max(1.25, plan.arabicFontRem - 0.25)}rem` }">
+            {{ item.arabic }}
+          </p>
           <p class="muted">{{ item.translation }}</p>
           <div class="row-between">
             <span class="stat-label">{{ item.reference }}</span>

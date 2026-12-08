@@ -1,18 +1,35 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { useKhatamStore } from '~/composables/useKhatamStore'
 import { usePrayerAndHijri } from '~/composables/usePrayerAndHijri'
 import { useQuranBundle } from '~/composables/useQuranBundle'
 import { usePwaInstall } from '~/composables/usePwaInstall'
+import { useAnalytics } from '~/composables/useAnalytics'
 
+const route = useRoute()
 const { plan, toggleTheme } = useKhatamStore()
 const { hijri, nextPrayer } = usePrayerAndHijri()
 const { ensureIndexLoaded } = useQuranBundle()
-const { canPromptNative, isIosSafari, showInstallBanner, installApp, dismissBanner } = usePwaInstall()
+const { canPromptNative, isIos, showInstallBanner, installApp, dismissBanner } = usePwaInstall()
+const { trackEvent, trackPageView } = useAnalytics()
 
 onMounted(() => {
   ensureIndexLoaded()
+  trackPageView(route.fullPath)
 })
+
+watch(
+  () => route.fullPath,
+  (path) => {
+    trackPageView(path)
+  }
+)
+
+function onToggleTheme() {
+  toggleTheme()
+  trackEvent('theme_toggled', { theme: plan.value.theme })
+}
 </script>
 
 <template>
@@ -41,31 +58,69 @@ onMounted(() => {
             type="button"
             class="btn btn-sm"
             :aria-label="plan.theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'"
-            @click="toggleTheme"
+            :title="plan.theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'"
+            @click="onToggleTheme"
           >
-            {{ plan.theme === 'light' ? 'Dark' : 'Light' }}
+            <!-- Moon icon when light (switch to dark) -->
+            <svg
+              v-if="plan.theme === 'light'"
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <!-- Sun icon when dark (switch to light) -->
+            <svg
+              v-else
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
           </button>
         </div>
       </div>
 
       <nav class="topbar-nav" aria-label="Primary">
-        <NuxtLink to="/" class="nav-link" exact-active-class="router-link-active">Today</NuxtLink>
-        <NuxtLink to="/read" class="nav-link">Read Mushaf</NuxtLink>
-        <NuxtLink to="/dhikr" class="nav-link">Daily Dhikr</NuxtLink>
-        <NuxtLink to="/plan" class="nav-link">Khatam Plan</NuxtLink>
-        <NuxtLink to="/prayer" class="nav-link">Prayer &amp; Fasting</NuxtLink>
+        <div class="topbar-nav-group">
+          <NuxtLink to="/" class="nav-link" exact-active-class="router-link-active">Today</NuxtLink>
+          <NuxtLink to="/read" class="nav-link">Read Mushaf</NuxtLink>
+          <NuxtLink to="/dhikr" class="nav-link">Daily Dhikr</NuxtLink>
+        </div>
+        <div class="topbar-nav-group topbar-nav-group--right">
+          <NuxtLink to="/plan" class="nav-link">Khatam Plan</NuxtLink>
+          <NuxtLink to="/prayer" class="nav-link">Prayer &amp; Fasting</NuxtLink>
+        </div>
       </nav>
     </header>
 
     <!-- PWA Install Prompt Banner -->
     <aside v-if="showInstallBanner" class="pwa-banner row-between" aria-label="Install app">
       <div class="stack" style="gap: var(--space-3xs);">
-        <strong>Install Khatam &amp; Wird on your home screen</strong>
+        <strong>Install Khatam &amp; Wird on your phone</strong>
         <p v-if="canPromptNative" class="muted">
           Read the full Mushaf, track your Khatam, and check prayer times offline like a native app.
         </p>
-        <p v-else-if="isIosSafari" class="muted">
-          Tap the Share button in Safari, then choose Add to Home Screen for full-screen offline access.
+        <p v-else-if="isIos" class="muted">
+          Tap the Share button (⎋) in your browser, then choose <strong>Add to Home Screen</strong> for full-screen offline access.
+        </p>
+        <p v-else class="muted">
+          Open your browser menu (⋮) and tap <strong>Install app</strong> or <strong>Add to Home screen</strong> for offline access.
         </p>
       </div>
       <div class="row">

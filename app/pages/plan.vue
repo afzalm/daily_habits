@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useKhatamStore, PACE_PRESETS, TOTAL_MUSHAF_PAGES } from '~/composables/useKhatamStore'
+import { useAnalytics } from '~/composables/useAnalytics'
 
 const {
   plan,
@@ -13,13 +14,27 @@ const {
 
 const customPagesInput = ref(plan.value.pagesPerDay)
 const bookmarkInput = ref(Math.min(TOTAL_MUSHAF_PAGES, plan.value.currentPage))
+const { trackEvent } = useAnalytics()
+
+function selectPace(id: Parameters<typeof setPacePreset>[0]) {
+  setPacePreset(id)
+  trackEvent('khatam_pace_changed', { preset: id })
+}
 
 function applyCustomPages() {
   setPacePreset('custom', customPagesInput.value)
+  trackEvent('khatam_pace_changed', { preset: 'custom', pages: customPagesInput.value })
 }
 
 function applyBookmark() {
   setBookmarkPage(bookmarkInput.value)
+  trackEvent('khatam_bookmark_moved', { page: bookmarkInput.value })
+}
+
+function togglePrayerSplit() {
+  const next = !plan.value.splitAcrossPrayers
+  updatePlan({ splitAcrossPrayers: next })
+  trackEvent('khatam_prayer_split_toggled', { enabled: next })
 }
 </script>
 
@@ -41,7 +56,7 @@ function applyBookmark() {
           type="button"
           class="btn btn-sm"
           :class="{ 'btn-primary': plan.preset === preset.id }"
-          @click="setPacePreset(preset.id)"
+          @click="selectPace(preset.id)"
         >
           {{ preset.label }}
         </button>
@@ -76,7 +91,7 @@ function applyBookmark() {
           type="button"
           class="btn btn-sm"
           :class="{ 'btn-mint': plan.splitAcrossPrayers }"
-          @click="updatePlan({ splitAcrossPrayers: !plan.splitAcrossPrayers })"
+          @click="togglePrayerSplit"
         >
           {{ plan.splitAcrossPrayers ? 'Enabled' : 'Off' }}
         </button>

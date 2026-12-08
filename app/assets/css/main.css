@@ -75,10 +75,22 @@ body {
 .topbar-nav {
   display: flex;
   align-items: center;
-  gap: var(--space-2xs);
+  justify-content: space-between;
+  gap: var(--space-sm);
   flex-wrap: wrap;
   padding-top: var(--space-xs);
   border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+.topbar-nav-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  flex-wrap: wrap;
+}
+
+.topbar-nav-group--right {
+  margin-left: auto;
 }
 
 .nav-link {

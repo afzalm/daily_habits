@@ -1,10 +1,18 @@
 import { ref, onMounted, onBeforeUnmount } from 'vue'
-import type { DhikrItem } from '~/types/khatam'
+import type { DhikrCategory, DhikrItem } from '~/types/khatam'
 
 export interface DhikrAudioEntry {
   src: string
   source: 'human-hisn' | 'human-qari' | 'chirp3hd'
   label: string
+}
+
+export interface PlayAllCheckpoint {
+  category: DhikrCategory
+  itemId: string
+  itemTitle: string
+  repeat: number
+  target: number
 }
 
 type DhikrManifest = Record<string, DhikrAudioEntry>
@@ -43,6 +51,7 @@ export function useDhikrAudio() {
   const isPlayingAll = ref(false)
   const currentRepeat = ref(0)
   const currentTarget = ref(0)
+  const checkpoint = ref<PlayAllCheckpoint | null>(null)
   const audioError = ref<string | null>(null)
 
   let audioEl: HTMLAudioElement | null = null
@@ -63,8 +72,11 @@ export function useDhikrAudio() {
     }
   }
 
-  function stop() {
+  function stop(preserveCheckpoint = false) {
     cancelled = true
+    if (!preserveCheckpoint && !isPlayingAll.value) {
+      // keep existing checkpoint unless explicitly cleared
+    }
     if (audioEl) {
       audioEl.pause()
       audioEl.src = ''
@@ -74,6 +86,10 @@ export function useDhikrAudio() {
     isPlayingAll.value = false
     currentRepeat.value = 0
     currentTarget.value = 0
+  }
+
+  function clearCheckpoint() {
+    checkpoint.value = null
   }
 
   function hasAudio(id: string): boolean {
@@ -117,10 +133,10 @@ export function useDhikrAudio() {
 
   async function togglePlay(id: string) {
     if (playingId.value === id && !isPlayingAll.value) {
-      stop()
+      stop(true)
       return
     }
-    stop()
+    stop(true)
     cancelled = false
     audioError.value = null
     const entry = manifest.value[id]
@@ -142,15 +158,26 @@ export function useDhikrAudio() {
 
   async function playAll(
     items: DhikrItem[],
-    onRepeatComplete?: (item: DhikrItem) => void
+    onRepeatComplete?: (item: DhikrItem) => void,
+    resumeFrom?: PlayAllCheckpoint | null
   ) {
     if (isPlayingAll.value) {
-      stop()
+      stop(true)
       return
     }
-    stop()
+    stop(true)
     const playable = items.filter((i) => hasAudio(i.id))
     if (!playable.length) return
+
+    let startIndex = 0
+    let startRepeat = 1
+    if (resumeFrom) {
+      const idx = playable.findIndex((i) => i.id === resumeFrom.itemId)
+      if (idx >= 0) {
+        startIndex = idx
+        startRepeat = Math.max(1, resumeFrom.repeat)
+      }
+    }
 
     cancelled = false
     audioError.value = null
@@ -158,7 +185,8 @@ export function useDhikrAudio() {
 
     try {
       let isFirstClip = true
-      for (const item of playable) {
+      for (let i = startIndex; i < playable.length; i++) {
+        const item = playable[i]!
         if (cancelled) break
         const entry = manifest.value[item.id]
         if (!entry?.src) continue
@@ -166,22 +194,51 @@ export function useDhikrAudio() {
         playingId.value = item.id
         const repeats = Math.max(1, item.targetCount || 1)
         currentTarget.value = repeats
+        const firstRep = i === startIndex ? Math.min(repeats, startRepeat) : 1
 
-        for (let r = 1; r <= repeats; r++) {
+        for (let r = firstRep; r <= repeats; r++) {
           if (cancelled) break
           currentRepeat.value = r
+          checkpoint.value = {
+            category: item.category,
+            itemId: item.id,
+            itemTitle: item.title,
+            repeat: r,
+            target: repeats,
+          }
           await playClipOnce(entry.src, isFirstClip)
           isFirstClip = false
           if (cancelled) break
           onRepeatComplete?.(item)
           if (r < repeats) {
+            checkpoint.value = {
+              category: item.category,
+              itemId: item.id,
+              itemTitle: item.title,
+              repeat: r + 1,
+              target: repeats,
+            }
             await sleep(GAP_BETWEEN_REPEATS_MS)
           }
         }
 
         if (!cancelled) {
+          const nextItem = playable[i + 1]
+          if (nextItem) {
+            checkpoint.value = {
+              category: nextItem.category,
+              itemId: nextItem.id,
+              itemTitle: nextItem.title,
+              repeat: 1,
+              target: Math.max(1, nextItem.targetCount || 1),
+            }
+          }
           await sleep(GAP_BETWEEN_ITEMS_MS)
         }
+      }
+
+      if (!cancelled) {
+        checkpoint.value = null
       }
     } catch {
       if (!cancelled) {
@@ -198,7 +255,7 @@ export function useDhikrAudio() {
   }
 
   onMounted(ensureManifest)
-  onBeforeUnmount(stop)
+  onBeforeUnmount(() => stop(true))
 
   return {
     manifest,
@@ -206,11 +263,13 @@ export function useDhikrAudio() {
     isPlayingAll,
     currentRepeat,
     currentTarget,
+    checkpoint,
     audioError,
     hasAudio,
     getEntry,
     togglePlay,
     playAll,
+    clearCheckpoint,
     stop,
   }
 }

@@ -47,19 +47,23 @@ const now = ref<Date>(new Date())
 const locating = ref(false)
 const locationError = ref<string | null>(null)
 let hydrated = false
+let autoAttempted = false
 
-function loadSettings() {
-  if (hydrated || typeof window === 'undefined') return
+function loadSettings(): boolean {
+  if (typeof window === 'undefined') return false
+  if (hydrated) return localStorage.getItem(STORAGE_KEY) !== null
   hydrated = true
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<PrayerSettings>
       settings.value = { ...DEFAULT_SETTINGS, ...parsed }
+      return true
     }
   } catch {
     // Ignore invalid storage
   }
+  return false
 }
 
 function saveSettings() {
@@ -113,6 +117,11 @@ export function usePrayerAndHijri() {
   let ticker: ReturnType<typeof setInterval> | null = null
   onMounted(() => {
     now.value = new Date()
+    const hasSavedLocation = loadSettings()
+    if (!hasSavedLocation && !autoAttempted) {
+      autoAttempted = true
+      detectLocation()
+    }
     ticker = setInterval(() => {
       now.value = new Date()
     }, 30000)
@@ -259,8 +268,16 @@ export function usePrayerAndHijri() {
     locationError.value = null
     navigator.geolocation.getCurrentPosition(
       (pos) => {
+        let label = 'My Location'
+        try {
+          const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''
+          const city = tz.split('/').pop()?.replace(/_/g, ' ')
+          if (city) label = `My Location (${city})`
+        } catch {
+          // Keep default label
+        }
         updateSettings({
-          cityName: 'My Location',
+          cityName: label,
           latitude: Number(pos.coords.latitude.toFixed(4)),
           longitude: Number(pos.coords.longitude.toFixed(4)),
         })

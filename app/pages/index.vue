@@ -4,6 +4,7 @@ import { useKhatamStore, TOTAL_MUSHAF_PAGES } from '~/composables/useKhatamStore
 import { usePrayerAndHijri } from '~/composables/usePrayerAndHijri'
 import { useQuranBundle } from '~/composables/useQuranBundle'
 import { useDhikrAudio } from '~/composables/useDhikrAudio'
+import { useAnalytics } from '~/composables/useAnalytics'
 import { KHATAM_DUA } from '~/data/adhkar'
 
 const {
@@ -28,6 +29,7 @@ const {
 const { settings, prayers, nextPrayer, recommendedDhikrCategory, hijri, fastingReminders } = usePrayerAndHijri()
 const { chapters, ensureIndexLoaded, describeRange } = useQuranBundle()
 const { playingId: dhikrPlayingId, hasAudio: hasDhikrAudio, togglePlay: toggleDhikrAudio } = useDhikrAudio()
+const { trackEvent } = useAnalytics()
 
 onMounted(() => {
   ensureIndexLoaded()
@@ -54,6 +56,17 @@ const popularSurahs = computed(() =>
 function completeCurrentSlice() {
   const count = Math.max(1, todaySliceEnd.value - todaySliceStart.value + 1)
   markPagesComplete(count)
+  trackEvent('khatam_portion_marked', { pages: count, page: todaySliceStart.value })
+}
+
+function onTogglePrayerSlot(key: Parameters<typeof togglePrayerSlot>[0]) {
+  togglePrayerSlot(key)
+  trackEvent('prayer_slot_toggled', { prayer: key })
+}
+
+function onRecordKhatam() {
+  recordKhatamAndStartNext()
+  trackEvent('khatam_completed_logged')
 }
 </script>
 
@@ -82,7 +95,7 @@ function completeCurrentSlice() {
         >
           {{ dhikrPlayingId === 'khatam-dua' ? 'Stop Duʿāʾ' : 'Listen to Duʿāʾ' }}
         </button>
-        <button type="button" class="btn btn-mint" @click="recordKhatamAndStartNext">
+        <button type="button" class="btn btn-mint" @click="onRecordKhatam">
           Log Khatam &amp; Start Next
         </button>
       </div>
@@ -100,13 +113,17 @@ function completeCurrentSlice() {
       </div>
 
       <div class="stack" style="gap: var(--space-xs);">
-        <h1 class="page-title" style="overflow-wrap: break-word; min-width: 0;">{{ sliceInfo.rangeLabel }}</h1>
+        <h1>Daily Tilāwa &amp; Adhkār</h1>
         <p class="lead">
+          Daily Quran Recitation &amp; Prayers
+        </p>
+        <p class="muted" style="color: var(--color-accent-ink); font-weight: 500;">
+          <strong>{{ sliceInfo.rangeLabel }}</strong>
           <template v-if="todayRemainingPages > 0">
-            {{ todayRemainingPages }} of {{ todayTargetPages }} pages left for today’s Khatam target.
+            · {{ todayRemainingPages }} of {{ todayTargetPages }} pages left for today’s Khatam target.
           </template>
           <template v-else>
-            Today’s {{ todayTargetPages }}-page goal is complete. Keep reading at your own pace whenever you wish.
+            · Today’s {{ todayTargetPages }}-page goal is complete. Keep reading at your own pace whenever you wish.
           </template>
         </p>
       </div>
@@ -199,7 +216,7 @@ function completeCurrentSlice() {
             'prayer-slot--done': todayPrayerSlotsDone.includes(slot.key),
             'prayer-slot--current': slot.isCurrent && !todayPrayerSlotsDone.includes(slot.key),
           }"
-          @click="togglePrayerSlot(slot.key)"
+          @click="onTogglePrayerSlot(slot.key)"
         >
           <div class="row-between" style="width: 100%;">
             <strong>{{ slot.label }}</strong>

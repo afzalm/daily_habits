@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useKhatamStore } from '~/composables/useKhatamStore'
 import { usePrayerAndHijri, CITY_PRESETS } from '~/composables/usePrayerAndHijri'
+import { useAnalytics } from '~/composables/useAnalytics'
 import type { CalculationMethodKey } from '~/types/khatam'
 
 const { plan, updatePlan } = useKhatamStore()
@@ -16,6 +17,28 @@ const {
   detectLocation,
   updateSettings,
 } = usePrayerAndHijri()
+const { trackEvent } = useAnalytics()
+
+function onDetectLocation() {
+  detectLocation()
+  trackEvent('prayer_location_detected')
+}
+
+function onSelectCity(city: (typeof CITY_PRESETS)[number]) {
+  selectCity(city)
+  trackEvent('prayer_city_selected', { city: city.name })
+}
+
+function onMethodChange(method: CalculationMethodKey) {
+  updateSettings({ method })
+  trackEvent('prayer_method_changed', { method })
+}
+
+function onToggleFasting() {
+  const next = !plan.value.showFastingReminders
+  updatePlan({ showFastingReminders: next })
+  trackEvent('fasting_reminders_toggled', { enabled: next })
+}
 
 const CALC_METHODS: Array<{ key: CalculationMethodKey; label: string }> = [
   { key: 'MuslimWorldLeague', label: 'Muslim World League' },
@@ -65,11 +88,11 @@ const CALC_METHODS: Array<{ key: CalculationMethodKey; label: string }> = [
         <div>
           <h2>Prayer Times Location</h2>
           <p class="muted">
-            Calculated completely offline on your device using astronomical formulas, with zero tracking and zero API calls.
+            Saved: <strong>{{ settings.cityName }}</strong> ({{ settings.latitude }}, {{ settings.longitude }}). Calculated offline with zero API calls.
           </p>
         </div>
-        <button type="button" class="btn btn-sm btn-primary" :disabled="locating" @click="detectLocation">
-          {{ locating ? 'Locating…' : 'Use My Location' }}
+        <button type="button" class="btn btn-sm btn-primary" :disabled="locating" @click="onDetectLocation">
+          {{ locating ? 'Locating…' : settings.cityName.startsWith('My Location') ? 'Update My Location' : 'Use My Location' }}
         </button>
       </div>
 
@@ -82,7 +105,7 @@ const CALC_METHODS: Array<{ key: CalculationMethodKey; label: string }> = [
           type="button"
           class="btn btn-sm"
           :class="{ 'btn-mint': settings.cityName === city.name }"
-          @click="selectCity(city)"
+          @click="onSelectCity(city)"
         >
           {{ city.name }}
         </button>
@@ -95,7 +118,7 @@ const CALC_METHODS: Array<{ key: CalculationMethodKey; label: string }> = [
             id="calc-method"
             class="select"
             :value="settings.method"
-            @change="updateSettings({ method: ($event.target as HTMLSelectElement).value as CalculationMethodKey })"
+            @change="onMethodChange(($event.target as HTMLSelectElement).value as CalculationMethodKey)"
           >
             <option v-for="m in CALC_METHODS" :key="m.key" :value="m.key">
               {{ m.label }}
@@ -131,7 +154,7 @@ const CALC_METHODS: Array<{ key: CalculationMethodKey; label: string }> = [
           type="button"
           class="btn btn-sm"
           :class="{ 'btn-mint': plan.showFastingReminders }"
-          @click="updatePlan({ showFastingReminders: !plan.showFastingReminders })"
+          @click="onToggleFasting"
         >
           {{ plan.showFastingReminders ? 'Reminders On' : 'Reminders Off' }}
         </button>

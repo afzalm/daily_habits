@@ -6,6 +6,7 @@ import { useQuranBundle, type MushafPageGroup } from '~/composables/useQuranBund
 import { useQariAudio, RECITERS } from '~/composables/useQariAudio'
 import { useDhikrAudio } from '~/composables/useDhikrAudio'
 import { useVoiceFollow } from '~/composables/useVoiceFollow'
+import { useAnalytics } from '~/composables/useAnalytics'
 import { KHATAM_DUA } from '~/data/adhkar'
 import type {
   CompactVerse,
@@ -64,6 +65,8 @@ const {
   start: startVoice,
   stop: stopVoice,
 } = useVoiceFollow()
+
+const { trackEvent } = useAnalytics()
 
 interface SelectedWordState {
   verseKey: string
@@ -284,10 +287,12 @@ function setMode(mode: ReadingMode) {
   stopAudio()
   stopVoice()
   updatePlan({ readingMode: mode })
+  trackEvent('mushaf_mode_changed', { mode })
 }
 
 function setScript(script: QuranScript) {
   updatePlan({ script })
+  trackEvent('mushaf_script_changed', { script })
 }
 
 function setMushafStyle(style: MushafStyle) {
@@ -296,6 +301,7 @@ function setMushafStyle(style: MushafStyle) {
   } else {
     updatePlan({ mushafStyle: style })
   }
+  trackEvent('mushaf_style_changed', { style })
 }
 
 function adjustFont(delta: number) {
@@ -308,6 +314,7 @@ function toggleListen(fromIndex = 0) {
     stopAudio()
     return
   }
+  trackEvent('mushaf_audio_played', { page: startPage.value, reciter: plan.value.reciterId })
   playVerses(plan.value.reciterId, allVerses.value, fromIndex)
 }
 
@@ -323,6 +330,7 @@ function onWordTap(verse: CompactVerse, wordIndex: number, tuple: CompactWordTup
     meaning: tuple[2] || 'Meaning unavailable',
     transliteration: tuple[3] || '',
   }
+  trackEvent('mushaf_word_tapped', { verse: verse.k, position })
   playWordAudio(verse.s, verse.a, position)
 }
 
@@ -354,6 +362,7 @@ function markPortionAndContinue() {
     setBookmarkPage(startPage.value)
   }
   markPagesComplete(count)
+  trackEvent('khatam_portion_marked', { pages: count, page: startPage.value, source: 'reader' })
   completionNotice.value = `Marked ${rangeInfo.value.pagesLabel} complete.`
   if (endPage.value < TOTAL_MUSHAF_PAGES) {
     goToPage(endPage.value + 1, pageCount.value)

@@ -1,19 +1,64 @@
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { useAnalytics } from '~/composables/useAnalytics'
 
-const DISMISS_KEY = 'khatam:pwa-install-dismissed:v1'
+const USAGE_KEY = 'khatam:usage:v1'
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
 }
 
+export interface AppUsageStats {
+  installed: boolean
+  installedAt: string | null
+  installCount: number
+  sessionCount: number
+  standaloneSessions: number
+  lastOpenedAt: string
+}
+
 const deferredPrompt = ref<BeforeInstallPromptEvent | null>(null)
 const isStandalone = ref(false)
-const isIosSafari = ref(false)
-const dismissed = ref(false)
+const isMobile = ref(false)
+const isIos = ref(false)
+const dismissedThisVisit = ref(false)
 const installedJustNow = ref(false)
+const usageStats = ref<AppUsageStats>({
+  installed: false,
+  installedAt: null,
+  installCount: 0,
+  sessionCount: 0,
+  standaloneSessions: 0,
+  lastOpenedAt: '',
+})
+let sessionRecorded = false
+
+function loadUsage(): AppUsageStats {
+  if (typeof window === 'undefined') return usageStats.value
+  try {
+    const raw = localStorage.getItem(USAGE_KEY)
+    if (raw) {
+      usageStats.value = { ...usageStats.value, ...(JSON.parse(raw) as Partial<AppUsageStats>) }
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return usageStats.value
+}
+
+function saveUsage(patch: Partial<AppUsageStats>) {
+  usageStats.value = { ...usageStats.value, ...patch }
+  if (typeof window === 'undefined') return
+  try {
+    localStorage.setItem(USAGE_KEY, JSON.stringify(usageStats.value))
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 export function usePwaInstall() {
+  const { trackEvent } = useAnalytics()
+
   function onBeforeInstallPrompt(e: Event) {
     e.preventDefault()
     deferredPrompt.value = e as BeforeInstallPromptEvent
@@ -23,25 +68,46 @@ export function usePwaInstall() {
     deferredPrompt.value = null
     isStandalone.value = true
     installedJustNow.value = true
+    const current = loadUsage()
+    saveUsage({
+      installed: true,
+      installedAt: current.installedAt || new Date().toISOString(),
+      installCount: (current.installCount || 0) + 1,
+    })
+    trackEvent('pwa_installed', { platform: isIos.value ? 'ios' : isMobile.value ? 'android' : 'desktop' })
   }
 
   onMounted(() => {
     if (typeof window === 'undefined') return
-
-    try {
-      dismissed.value = localStorage.getItem(DISMISS_KEY) === '1'
-    } catch {
-      dismissed.value = false
-    }
 
     const standaloneMatch = window.matchMedia?.('(display-mode: standalone)').matches
     const iosStandalone = Boolean((window.navigator as any).standalone)
     isStandalone.value = Boolean(standaloneMatch || iosStandalone)
 
     const ua = window.navigator.userAgent || ''
-    const isIos = /iPhone|iPad|iPod/i.test(ua)
-    const isSafari = /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS/i.test(ua)
-    isIosSafari.value = isIos && isSafari && !isStandalone.value
+    isIos.value = /iPhone|iPad|iPod/i.test(ua)
+    const coarsePointer = window.matchMedia?.('(pointer: coarse)').matches ?? false
+    isMobile.value = isIos.value || /Android|webOS|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua) || coarsePointer
+
+    if (!sessionRecorded) {
+      sessionRecorded = true
+      const prev = loadUsage()
+      const nowIso = new Date().toISOString()
+      const nextStandalone = isStandalone.value ? (prev.standaloneSessions || 0) + 1 : prev.standaloneSessions || 0
+      saveUsage({
+        installed: prev.installed || isStandalone.value,
+        installedAt: prev.installedAt || (isStandalone.value ? nowIso : null),
+        sessionCount: (prev.sessionCount || 0) + 1,
+        standaloneSessions: nextStandalone,
+        lastOpenedAt: nowIso,
+      })
+
+      if (!isStandalone.value && isMobile.value) {
+        trackEvent('pwa_install_prompt_shown', {
+          platform: isIos.value ? 'ios' : 'android_or_mobile',
+        })
+      }
+    }
 
     window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt)
     window.addEventListener('appinstalled', onAppInstalled)
@@ -55,37 +121,44 @@ export function usePwaInstall() {
 
   const canPromptNative = computed(() => Boolean(deferredPrompt.value) && !isStandalone.value)
 
+  // Always show on mobile if not running as an installed app (and also on desktop when native prompt is ready)
   const showInstallBanner = computed(() => {
-    if (isStandalone.value || dismissed.value) return false
-    return canPromptNative.value || isIosSafari.value
+    if (isStandalone.value || dismissedThisVisit.value) return false
+    return isMobile.value || canPromptNative.value
   })
 
   async function installApp() {
+    trackEvent('pwa_install_clicked', { native_prompt: canPromptNative.value })
     if (!deferredPrompt.value) return
     await deferredPrompt.value.prompt()
     const choice = await deferredPrompt.value.userChoice
     if (choice.outcome === 'accepted') {
       installedJustNow.value = true
+      const current = loadUsage()
+      saveUsage({
+        installed: true,
+        installedAt: current.installedAt || new Date().toISOString(),
+        installCount: (current.installCount || 0) + 1,
+      })
+      trackEvent('pwa_installed', { source: 'native_prompt' })
     }
     deferredPrompt.value = null
   }
 
   function dismissBanner() {
-    dismissed.value = true
-    if (typeof window === 'undefined') return
-    try {
-      localStorage.setItem(DISMISS_KEY, '1')
-    } catch {
-      // Ignore
-    }
+    // Only hides for the current visit so next open prompts again if still not installed
+    dismissedThisVisit.value = true
+    trackEvent('pwa_install_dismissed')
   }
 
   return {
     isStandalone,
-    isIosSafari,
+    isMobile,
+    isIos,
     canPromptNative,
     showInstallBanner,
     installedJustNow,
+    usageStats,
     installApp,
     dismissBanner,
   }

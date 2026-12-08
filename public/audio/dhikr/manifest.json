@@ -5,7 +5,7 @@
     "label": "Sheikh Hamad Al-Durailem"
   },
   "morning-kursi": {
-    "src": "/audio/dhikr/hisn-75.mp3",
+    "src": "/audio/dhikr/hisn-75-HD.mp3",
     "source": "human-hisn",
     "label": "Sheikh Hamad Al-Durailem"
   },
@@ -95,7 +95,7 @@
     "label": "Sheikh Hamad Al-Durailem"
   },
   "evening-kursi": {
-    "src": "/audio/dhikr/hisn-75.mp3",
+    "src": "/audio/dhikr/hisn-75-HD.mp3",
     "source": "human-hisn",
     "label": "Sheikh Hamad Al-Durailem"
   },
@@ -165,7 +165,7 @@
     "label": "Sheikh Hamad Al-Durailem"
   },
   "sleep-kursi": {
-    "src": "/audio/dhikr/hisn-75.mp3",
+    "src": "/audio/dhikr/hisn-75-HD.mp3",
     "source": "human-hisn",
     "label": "Sheikh Hamad Al-Durailem"
   },
