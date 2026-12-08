@@ -36,6 +36,7 @@ export default defineNuxtConfig({
       ],
       link: [
         { rel: 'icon', href: `${baseURL}icon.svg`, type: 'image/svg+xml' },
+        { rel: 'apple-touch-icon', href: `${baseURL}apple-touch-icon.png` },
         { rel: 'preconnect', href: 'https://api.fontshare.com' },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
@@ -56,6 +57,9 @@ export default defineNuxtConfig({
         {
           innerHTML: `window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag('js', new Date());\ngtag('config', '${gaMeasurementId}');`,
         },
+        {
+          innerHTML: `window.__pwaPrompt = null;\nwindow.addEventListener('beforeinstallprompt', function(e) { e.preventDefault(); window.__pwaPrompt = e; });`,
+        },
       ],
     },
   },
@@ -70,6 +74,26 @@ export default defineNuxtConfig({
       display: 'standalone',
       start_url: baseURL,
       scope: baseURL,
+      icons: [
+        {
+          src: `${baseURL}icon-192.png`,
+          sizes: '192x192',
+          type: 'image/png',
+          purpose: 'any',
+        },
+        {
+          src: `${baseURL}icon-512.png`,
+          sizes: '512x512',
+          type: 'image/png',
+          purpose: 'any',
+        },
+        {
+          src: `${baseURL}icon-512.png`,
+          sizes: '512x512',
+          type: 'image/png',
+          purpose: 'maskable',
+        },
+      ],
     },
     workbox: {
       navigateFallback: undefined,

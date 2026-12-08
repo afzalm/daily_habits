@@ -83,6 +83,11 @@ export function usePwaInstall() {
   onMounted(() => {
     if (typeof window === 'undefined') return
 
+    // Pick up early beforeinstallprompt captured in <head> before Vue mounted
+    if ((window as any).__pwaPrompt && !deferredPrompt.value) {
+      deferredPrompt.value = (window as any).__pwaPrompt as BeforeInstallPromptEvent
+    }
+
     const standaloneMatch = window.matchMedia?.('(display-mode: standalone)').matches
     const iosStandalone = Boolean((window.navigator as any).standalone)
     isStandalone.value = Boolean(standaloneMatch || iosStandalone)
@@ -141,9 +146,10 @@ export function usePwaInstall() {
 
   async function installApp() {
     trackEvent('pwa_install_clicked', { native_prompt: canPromptNative.value })
-    if (deferredPrompt.value) {
-      await deferredPrompt.value.prompt()
-      const choice = await deferredPrompt.value.userChoice
+    const promptEvent = deferredPrompt.value || ((window as any).__pwaPrompt as BeforeInstallPromptEvent | null)
+    if (promptEvent) {
+      await promptEvent.prompt()
+      const choice = await promptEvent.userChoice
       if (choice.outcome === 'accepted') {
         installedJustNow.value = true
         const current = loadUsage()
@@ -155,9 +161,10 @@ export function usePwaInstall() {
         trackEvent('pwa_installed', { source: 'native_prompt' })
       }
       deferredPrompt.value = null
+      ;(window as any).__pwaPrompt = null
       return
     }
-    // Fallback when browser hasn't provided a native prompt (e.g. iOS Safari or Android in-app/Firefox)
+    // Fallback when browser doesn't support native prompt (e.g. iOS Safari)
     showManualSteps.value = true
   }
 
