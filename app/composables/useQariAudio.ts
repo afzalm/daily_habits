@@ -14,7 +14,7 @@ export const RECITERS: ReciterOption[] = [
 ]
 
 const AUDIO_CACHE_NAME = 'khatam-qari-audio-v1'
-const WARMUP_SECONDS = 3
+const WARMUP_MS = 1000
 const WORD_WARMUP_MS = 350
 
 export function buildAyahAudioUrl(reciterId: string, surah: number, ayah: number): string {
@@ -55,8 +55,6 @@ function waitForAudioReady(el: HTMLAudioElement): Promise<void> {
 
 export function useQariAudio() {
   const isPlaying = ref(false)
-  const isPreparing = ref(false)
-  const prepareSeconds = ref(0)
   const isPlayingWord = ref(false)
   const currentVerseKey = ref<string | null>(null)
   const audioError = ref<string | null>(null)
@@ -69,8 +67,6 @@ export function useQariAudio() {
 
   function stop() {
     cancelled = true
-    isPreparing.value = false
-    prepareSeconds.value = 0
     if (audioEl) {
       audioEl.pause()
       audioEl.src = ''
@@ -88,30 +84,6 @@ export function useQariAudio() {
       wordAudioEl = null
     }
     isPlayingWord.value = false
-  }
-
-  function waitWarmupSeconds(seconds = WARMUP_SECONDS): Promise<boolean> {
-    return new Promise((resolve) => {
-      isPreparing.value = true
-      prepareSeconds.value = seconds
-      const timer = setInterval(() => {
-        if (cancelled) {
-          clearInterval(timer)
-          isPreparing.value = false
-          prepareSeconds.value = 0
-          resolve(false)
-          return
-        }
-        if (prepareSeconds.value > 1) {
-          prepareSeconds.value -= 1
-        } else {
-          clearInterval(timer)
-          isPreparing.value = false
-          prepareSeconds.value = 0
-          resolve(true)
-        }
-      }, 1000)
-    })
   }
 
   async function resolveAudioSrc(url: string): Promise<string> {
@@ -151,19 +123,14 @@ export function useQariAudio() {
       el.load()
 
       if (warmup) {
-        const [ok] = await Promise.all([waitWarmupSeconds(WARMUP_SECONDS), waitForAudioReady(el)])
-        if (!ok || cancelled) {
-          if (src.startsWith('blob:')) URL.revokeObjectURL(src)
-          resolve()
-          return
-        }
+        await Promise.all([waitForAudioReady(el), sleep(WARMUP_MS)])
       } else {
         await waitForAudioReady(el)
-        if (cancelled) {
-          if (src.startsWith('blob:')) URL.revokeObjectURL(src)
-          resolve()
-          return
-        }
+      }
+      if (cancelled) {
+        if (src.startsWith('blob:')) URL.revokeObjectURL(src)
+        resolve()
+        return
       }
 
       el.currentTime = 0
@@ -266,8 +233,6 @@ export function useQariAudio() {
 
   return {
     isPlaying,
-    isPreparing,
-    prepareSeconds,
     isPlayingWord,
     currentVerseKey,
     audioError,

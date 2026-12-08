@@ -127,7 +127,7 @@ export function evaluateSunnahFastForDate(date: Date): DayFastMatch[] {
     matches.push({
       id: `ayyam-al-bid-${h.day}`,
       title: `Ayyām al-Bīḍ (${h.day} ${h.monthName})`,
-      hadithNote: 'Fasting three days of every lunar month is like fasting the entire year (Sahih al-Bukhari 1979).',
+      hadithNote: 'Fasting the 13th, 14th, and 15th of every lunar month is like fasting the entire year (Tirmidhi 761 · Sahih al-Bukhari 1979).',
       priority: 80,
     })
   }

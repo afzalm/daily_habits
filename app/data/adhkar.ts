@@ -256,7 +256,7 @@ export const ADHKAR_ITEMS: DhikrItem[] = [
       'Lā ilāha illallāhu waḥdahu lā sharīka lah, lahul-mulku wa lahul-ḥamdu wa huwa ʿalā kulli shayʾin qadīr.',
     translation:
       'Reciting 100 times grants the reward of freeing ten slaves, 100 good deeds, 100 sins erased, and protection from Shaytan until evening.',
-    reference: 'Sahih al-Bukhari 3293 · Sahih Muslim 2691',
+    reference: 'Sahih al-Bukhari 6403 · Sahih Muslim 2691',
     targetCount: 100,
   },
   {

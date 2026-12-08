@@ -12,7 +12,24 @@ const router = useRouter()
 
 const { getDhikrCount, incrementDhikr, resetDhikrCategory, categoryProgress } = useKhatamStore()
 const { recommendedDhikrCategory } = usePrayerAndHijri()
-const { playingId, isPreparing, prepareSeconds, audioError, hasAudio, getEntry, togglePlay, stop: stopDhikrAudio } = useDhikrAudio()
+const {
+  playingId,
+  isPlayingAll,
+  currentRepeat,
+  currentTarget,
+  audioError,
+  hasAudio,
+  getEntry,
+  togglePlay,
+  playAll,
+  stop: stopDhikrAudio,
+} = useDhikrAudio()
+
+function togglePlayAll() {
+  playAll(items.value, (item) => {
+    incrementDhikr(item.id, item.targetCount)
+  })
+}
 
 const TABS: Array<{ id: DhikrCategory; label: string }> = [
   { id: 'morning', label: 'Morning (Ṣabāḥ)' },
@@ -93,6 +110,15 @@ const progress = computed(() => categoryProgress(activeTab.value))
         </div>
 
         <div class="row">
+          <button
+            v-if="items.some((i) => hasAudio(i.id))"
+            type="button"
+            class="btn btn-sm"
+            :class="isPlayingAll ? 'btn-mint' : 'btn-primary'"
+            @click="togglePlayAll"
+          >
+            {{ isPlayingAll ? `Stop All (${currentRepeat}/${currentTarget})` : 'Play All' }}
+          </button>
           <span class="badge badge-ok num">{{ progress.done }} / {{ progress.total }} done</span>
           <button type="button" class="btn btn-sm" @click="resetDhikrCategory(activeTab)">
             Reset Set
@@ -139,7 +165,7 @@ const progress = computed(() => categoryProgress(activeTab.value))
             :class="{ 'btn-primary': playingId === 'khatam-dua' }"
             @click="togglePlay('khatam-dua')"
           >
-            {{ playingId === 'khatam-dua' ? (isPreparing ? `Starting in ${prepareSeconds}s…` : 'Stop') : 'Listen' }}
+            {{ playingId === 'khatam-dua' ? 'Stop' : 'Listen' }}
           </button>
           <NuxtLink to="/read?page=604&count=1#dua-khatam" class="btn btn-sm btn-primary">
             Open After Sūrah An-Nās
@@ -175,7 +201,7 @@ const progress = computed(() => categoryProgress(activeTab.value))
                 :aria-label="playingId === item.id ? `Stop ${item.title}` : `Listen to ${item.title}`"
                 @click.stop="togglePlay(item.id)"
               >
-                {{ playingId === item.id ? (isPreparing ? `Starting in ${prepareSeconds}s…` : 'Stop') : 'Listen' }}
+                {{ playingId === item.id ? 'Stop' : 'Listen' }}
               </button>
               <span class="badge badge-card num">
                 {{ getDhikrCount(item.id) }} / {{ item.targetCount }}
@@ -189,7 +215,7 @@ const progress = computed(() => categoryProgress(activeTab.value))
           <p class="muted">{{ item.translation }}</p>
           <div class="row-between">
             <span class="stat-label">{{ item.reference }}</span>
-            <span v-if="getEntry(item.id)" class="stat-label">
+            <span v-if="getEntry(item.id)?.source !== 'chirp3hd' && getEntry(item.id)?.label" class="stat-label">
               Voice: {{ getEntry(item.id)?.label }}
             </span>
           </div>
