@@ -17,6 +17,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import com.thauba.daily.audio.DhikrAudioPlayer
+import com.thauba.daily.audio.QariAudioPlayer
 import com.thauba.daily.data.KhatamStore
 import com.thauba.daily.theme.KhatamWirdTheme
 import com.thauba.daily.ui.*
@@ -27,11 +28,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val store = KhatamStore(applicationContext)
         val player = DhikrAudioPlayer(applicationContext)
+        val qariPlayer = QariAudioPlayer(applicationContext)
         val identifyEngine = AyahIdentifyEngine(applicationContext, store)
 
         setContent {
             DisposableEffect(Unit) {
-                onDispose { identifyEngine.dispose() }
+                onDispose {
+                    identifyEngine.dispose()
+                    qariPlayer.dispose()
+                }
             }
             KhatamWirdTheme(darkTheme = store.darkTheme) {
                 var tab by remember { mutableIntStateOf(0) }
@@ -88,7 +93,7 @@ class MainActivity : ComponentActivity() {
                                 onOpenMushaf = { tab = 1 },
                                 onOpenPrayer = { tab = 4 },
                             )
-                            1 -> MushafScreen(store = store, identifyEngine = identifyEngine)
+                            1 -> MushafScreen(store = store, identifyEngine = identifyEngine, qariPlayer = qariPlayer)
                             2 -> DhikrScreen(store = store, player = player)
                             3 -> KhatamPlanScreen(store = store)
                             4 -> PrayerQiblaScreen(store = store)

@@ -2,7 +2,8 @@ import SwiftUI
 
 public struct MushafView: View {
     @EnvironmentObject private var store: KhatamStore
-    @State private var selectedWord: (arabic: String, meaning: String, transliteration: String, verseKey: String)?
+    @EnvironmentObject private var audio: AudioManager
+    @State private var selectedWord: (arabic: String, meaning: String, transliteration: String, verseKey: String, surah: Int, ayah: Int, position: Int, verseIndex: Int)?
     @State private var showStyleSheet = false
     @State private var showIdentifySheet = false
 
@@ -42,8 +43,20 @@ public struct MushafView: View {
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(HumTheme.ink)
                     Spacer()
-                    Button("Identify") { showIdentifySheet.toggle() }
-                        .font(.caption.weight(.semibold))
+                    Button {
+                        if audio.qariIsPlaying {
+                            audio.stopQari()
+                        } else {
+                            audio.playQariVerses(verses, fromIndex: 0)
+                        }
+                    } label: {
+                        Image(systemName: audio.qariIsPlaying ? "stop.fill" : "play.fill")
+                    }
+                    .font(.caption.weight(.semibold))
+                    Button { showIdentifySheet.toggle() } label: {
+                        Image(systemName: "magnifyingglass")
+                    }
+                    .font(.caption.weight(.semibold))
                     Button("Style") { showStyleSheet.toggle() }
                         .font(.caption.weight(.semibold))
                     Button("A-") { store.plan.arabicFontSize = max(18, store.plan.arabicFontSize - 2) }
@@ -79,6 +92,13 @@ public struct MushafView: View {
                             }
                         }
                         .pickerStyle(.segmented)
+
+                        Picker("Reciter", selection: $audio.qariReciterId) {
+                            ForEach(AudioManager.qariReciters, id: \.id) { rec in
+                                Text(rec.name).tag(rec.id)
+                            }
+                        }
+                        .pickerStyle(.segmented)
                     }
                     .padding()
                     .background(HumTheme.paper2)
@@ -93,7 +113,7 @@ public struct MushafView: View {
                                 .frame(maxWidth: .infinity, alignment: .center)
                                 .padding()
                         } else {
-                            ForEach(verses) { v in
+                            ForEach(Array(verses.enumerated()), id: \.element.id) { vIdx, v in
                                 VStack(alignment: .trailing, spacing: 6) {
                                     if let words = v.w, !words.isEmpty {
                                         // Tap-a-word interactive row
@@ -103,14 +123,22 @@ public struct MushafView: View {
                                         .font(.system(size: store.plan.arabicFontSize, design: .serif))
                                         .foregroundStyle(sheetInk)
                                         .multilineTextAlignment(.trailing)
+                                        .padding(4)
+                                        .background(audio.qariVerseKey == v.k ? HumTheme.accent.opacity(0.25) : Color.clear)
+                                        .clipShape(RoundedRectangle(cornerRadius: 6))
                                         .onTapGesture {
                                             if let first = words.first {
                                                 selectedWord = (
                                                     arabic: store.plan.script == .indopak ? (first[safe: 1] ?? first[0]) : first[0],
                                                     meaning: first[safe: 2] ?? "",
                                                     transliteration: first[safe: 3] ?? "",
-                                                    verseKey: v.k
+                                                    verseKey: v.k,
+                                                    surah: v.s,
+                                                    ayah: v.a,
+                                                    position: 1,
+                                                    verseIndex: vIdx
                                                 )
+                                                audio.playWord(surah: v.s, ayah: v.a, position: 1)
                                             }
                                         }
                                     } else {
@@ -118,6 +146,9 @@ public struct MushafView: View {
                                             .font(.system(size: store.plan.arabicFontSize, design: .serif))
                                             .foregroundStyle(sheetInk)
                                             .multilineTextAlignment(.trailing)
+                                            .onTapGesture {
+                                                audio.playQariVerses(verses, fromIndex: vIdx)
+                                            }
                                     }
                                 }
                             }
@@ -196,6 +227,18 @@ public struct MushafView: View {
                         Text("\(w.transliteration) (\(w.verseKey))")
                             .font(.subheadline)
                             .foregroundStyle(HumTheme.muted)
+                        HStack(spacing: 12) {
+                            Button("Play Word") {
+                                audio.playWord(surah: w.surah, ayah: w.ayah, position: w.position)
+                            }
+                            .buttonStyle(.bordered)
+                            Button("Play Ayah") {
+                                audio.playQariVerses(verses, fromIndex: w.verseIndex)
+                                selectedWord = nil
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(HumTheme.mintDeep)
+                        }
                     }
                     .padding()
                     .presentationDetents([.height(220)])

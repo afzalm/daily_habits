@@ -10,8 +10,21 @@ public final class AudioManager: NSObject, ObservableObject, AVAudioPlayerDelega
     @Published public var currentTarget: Int = 0
     @Published public var checkpoint: (category: DhikrCategory, itemId: String, repeatCount: Int, target: Int)?
 
+    @Published public var qariIsPlaying: Bool = false
+    @Published public var qariVerseKey: String?
+    @Published public var qariReciterId: String = "Husary_128kbps"
+    @Published public var qariError: String?
+
+    public static let qariReciters: [(id: String, name: String)] = [
+        ("Husary_128kbps", "Al-Husary"),
+        ("Minshawy_Murattal_128kbps", "Al-Minshawi"),
+        ("Alafasy_128kbps", "Alafasy"),
+    ]
+
     private var player: AVAudioPlayer?
     private var playTask: Task<Void, Never>?
+    private var qariPlayer: AVAudioPlayer?
+    private var qariTask: Task<Void, Never>?
 
     public func stop(preserveCheckpoint: Bool = true) {
         playTask?.cancel()
@@ -112,5 +125,83 @@ public final class AudioManager: NSObject, ObservableObject, AVAudioPlayerDelega
         while audio.isPlaying && !Task.isCancelled {
             try? await Task.sleep(nanoseconds: 150_000_000)
         }
+    }
+
+    public func stopQari() {
+        qariTask?.cancel()
+        qariTask = nil
+        qariPlayer?.stop()
+        qariPlayer = nil
+        qariIsPlaying = false
+        qariVerseKey = nil
+    }
+
+    public func playQariVerses(_ verses: [CompactVerse], fromIndex: Int = 0) {
+        guard !verses.isEmpty else { return }
+        stopQari()
+        qariError = nil
+        let startIdx = max(0, min(fromIndex, verses.count - 1))
+        qariIsPlaying = true
+
+        qariTask = Task {
+            for idx in startIdx..<verses.count {
+                if Task.isCancelled { break }
+                let v = verses[idx]
+                qariVerseKey = v.k
+                let s = String(format: "%03d", v.s)
+                let a = String(format: "%03d", v.a)
+                let urlStr = "https://everyayah.com/data/\(qariReciterId)/\(s)\(a).mp3"
+                let cacheName = "\(qariReciterId)_\(v.s)_\(v.a).mp3"
+                let ok = await playRemoteOrCached(urlString: urlStr, cacheName: cacheName)
+                if !ok && !Task.isCancelled {
+                    qariError = "Could not load recitation for \(v.k). Check internet connection."
+                    break
+                }
+            }
+            if !Task.isCancelled {
+                qariIsPlaying = false
+                qariVerseKey = nil
+            }
+        }
+    }
+
+    public func playWord(surah: Int, ayah: Int, position: Int) {
+        qariError = nil
+        Task {
+            let s = String(format: "%03d", surah)
+            let a = String(format: "%03d", ayah)
+            let p = String(format: "%03d", position)
+            let urlStr = "https://audio.qurancdn.com/wbw/\(s)_\(a)_\(p).mp3"
+            let cacheName = "wbw_\(surah)_\(ayah)_\(position).mp3"
+            _ = await playRemoteOrCached(urlString: urlStr, cacheName: cacheName)
+        }
+    }
+
+    private func playRemoteOrCached(urlString: String, cacheName: String) async -> Bool {
+        guard let url = URL(string: urlString),
+              let cachesDir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else {
+            return false
+        }
+        let dir = cachesDir.appendingPathComponent("qari-audio", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let localUrl = dir.appendingPathComponent(cacheName)
+
+        if !FileManager.default.fileExists(atPath: localUrl.path) {
+            guard let (data, _) = try? await URLSession.shared.data(from: url), !data.isEmpty else {
+                return false
+            }
+            try? data.write(to: localUrl)
+        }
+
+        guard !Task.isCancelled, let audio = try? AVAudioPlayer(contentsOf: localUrl) else {
+            return false
+        }
+        qariPlayer = audio
+        audio.prepareToPlay()
+        audio.play()
+        while audio.isPlaying && !Task.isCancelled {
+            try? await Task.sleep(nanoseconds: 120_000_000)
+        }
+        return true
     }
 }
