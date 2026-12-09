@@ -11,7 +11,12 @@ Native **Android (Kotlin + Jetpack Compose)** and **iOS (Swift + SwiftUI)** apps
 ## 2. iOS (Swift + SwiftUI)
 - **Path:** `mobile/ios/`
 - **Swift Package:** `Package.swift` (`KhatamWirdCore` target)
-- **Open & Run:** Open `mobile/ios` in **Xcode** (or create an iOS App target linking `KhatamWirdCore`, and add `public/data/quran`, `public/audio/dhikr`, and `public/fonts` as folder references in *Copy Bundle Resources*).
+- **Preconfigured iOS App (XcodeGen):** `mobile/ios/project.yml` + `mobile/ios/App/QuranDailyApp.swift` already wire `KhatamWirdCore`, `NSMicrophoneUsageDescription`, `NSLocationWhenInUseUsageDescription`, and all offline assets (`public/data/quran`, `public/audio/dhikr`, `public/fonts`).
+- **Open & Run (once Xcode is installed):**
+  ```bash
+  brew install xcodegen
+  cd mobile/ios && xcodegen generate && open QuranDaily.xcodeproj
+  ```
 - **Verify compilation on macOS:**
   ```bash
   cd mobile/ios && swift build

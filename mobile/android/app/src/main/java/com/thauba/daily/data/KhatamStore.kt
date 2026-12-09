@@ -14,6 +14,7 @@ import java.time.LocalDate
 class KhatamStore(private val context: Context) {
     companion object {
         const val TOTAL_PAGES = 604
+        const val totalPages = TOTAL_PAGES
     }
 
     private val prefs = context.getSharedPreferences("khatam_wird_prefs", Context.MODE_PRIVATE)
