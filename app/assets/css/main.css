@@ -378,9 +378,9 @@ body {
 .mushaf-leaf {
   --leaf-bg: var(--color-mushaf-madani-bg);
   --leaf-frame: var(--color-mushaf-madani-frame);
-  --leaf-ink: var(--color-ink);
+  --leaf-ink: var(--color-mushaf-madani-ink);
   --leaf-cartouche: var(--color-mushaf-madani-cartouche);
-  --leaf-muted: var(--color-muted);
+  --leaf-muted: var(--color-mushaf-madani-muted);
 
   max-width: 720px;
   width: 100%;
@@ -641,7 +641,7 @@ body {
 }
 
 .mushaf-ayah:hover {
-  background: var(--color-paper-2);
+  background: color-mix(in oklab, var(--leaf-frame) 16%, transparent);
 }
 
 .mushaf-ayah--active {

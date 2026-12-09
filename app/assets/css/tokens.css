@@ -46,6 +46,8 @@
   --color-mushaf-madani-bg: oklch(98.2% 0.016 90);
   --color-mushaf-madani-frame: oklch(72% 0.06 82);
   --color-mushaf-madani-cartouche: oklch(95.2% 0.028 94);
+  --color-mushaf-madani-ink: oklch(20% 0.014 255);
+  --color-mushaf-madani-muted: oklch(44% 0.018 75);
   --color-mushaf-parchment-bg: oklch(93.5% 0.036 84);
   --color-mushaf-parchment-border: oklch(64% 0.085 68);
   --color-mushaf-parchment-ink: oklch(23% 0.03 52);
@@ -86,4 +88,9 @@ html[data-theme="dark"] {
   --color-mint: oklch(42% 0.1 152);
   --color-mint-deep: oklch(64% 0.12 155);
   --color-surface-glass: oklch(18% 0.014 255 / 0.92);
+  --color-mushaf-madani-bg: var(--color-mushaf-night-bg);
+  --color-mushaf-madani-frame: var(--color-mushaf-night-border);
+  --color-mushaf-madani-cartouche: color-mix(in oklab, var(--color-mushaf-night-bg) 82%, var(--color-mushaf-night-border));
+  --color-mushaf-madani-ink: var(--color-mushaf-night-ink);
+  --color-mushaf-madani-muted: var(--color-mushaf-night-muted);
 }
