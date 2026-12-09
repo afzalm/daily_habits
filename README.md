@@ -1,6 +1,6 @@
 # daily_habits
 
-**Khatam & Wird** — an offline-first Nuxt 4 PWA for daily Quran Khatam, prayer-anchored reading, Hijri & Sunnah fasting reminders, and self-hosted daily Adhkār.
+**Quran Daily** — an offline-first Nuxt 4 PWA for daily Quran Khatam, prayer-anchored reading, Hijri & Sunnah fasting reminders, and self-hosted daily Adhkār.
 
 Live at https://daily.thauba.com
 

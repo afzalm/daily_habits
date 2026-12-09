@@ -23,7 +23,7 @@ export default defineNuxtConfig({
         dir: 'ltr',
         'data-theme': 'light',
       },
-      title: 'Khatam & Wird — Daily Quran Khatam, Prayer Rhythm & Adhkar',
+      title: 'Quran Daily — Daily Quran Khatam, Prayer Rhythm & Adhkar',
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
@@ -66,8 +66,9 @@ export default defineNuxtConfig({
   pwa: {
     registerType: 'autoUpdate',
     manifest: {
-      name: 'Khatam & Wird',
-      short_name: 'Khatam',
+      id: baseURL,
+      name: 'Quran Daily',
+      short_name: 'Quran Daily',
       description: 'Offline-first Quran Khatam, prayer rhythm, and daily Adhkar companion.',
       theme_color: '#f6f3e8',
       background_color: '#f6f3e8',

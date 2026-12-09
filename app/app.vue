@@ -40,11 +40,12 @@ function onToggleTheme() {
 
 <template>
   <div class="app-shell" :class="{ 'app-shell--with-audio': hasActiveAudio }">
+    <NuxtPwaManifest />
     <header class="topbar">
       <div class="topbar-top">
         <NuxtLink to="/" class="topbar-brand">
           <span class="topbar-brand-mark" aria-hidden="true">خ</span>
-          <span>Khatam &amp; Wird</span>
+          <span>Quran Daily</span>
         </NuxtLink>
 
         <div class="topbar-context">
@@ -135,7 +136,7 @@ function onToggleTheme() {
         </button>
 
         <div class="stack" style="gap: var(--space-xs); padding-right: var(--space-xl);">
-          <h2 id="pwa-install-title" style="font-size: var(--text-title);">Install Khatam &amp; Wird</h2>
+          <h2 id="pwa-install-title" style="font-size: var(--text-title);">Install Quran Daily</h2>
           <p class="muted">
             Add to your home screen for full-screen offline Mushaf reading, Adhkār audio, and prayer times.
           </p>
