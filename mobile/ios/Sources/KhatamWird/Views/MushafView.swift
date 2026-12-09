@@ -40,6 +40,7 @@ public struct MushafView: View {
                 HStack {
                     Text("Page \(store.plan.currentPage) of \(KhatamStore.totalPages)")
                         .font(.caption.weight(.semibold))
+                        .foregroundStyle(HumTheme.ink)
                     Spacer()
                     Button("Identify") { showIdentifySheet.toggle() }
                         .font(.caption.weight(.semibold))
@@ -50,6 +51,7 @@ public struct MushafView: View {
                     Button("A+") { store.plan.arabicFontSize = min(40, store.plan.arabicFontSize + 2) }
                         .font(.caption.weight(.semibold))
                 }
+                .foregroundStyle(HumTheme.mintDeep)
                 .padding(.horizontal)
                 .padding(.vertical, 8)
                 .background(HumTheme.card)
@@ -125,8 +127,10 @@ public struct MushafView: View {
                             VStack(alignment: .leading, spacing: 8) {
                                 Text(AdhkarCatalog.khatamDuaTitle)
                                     .font(.headline)
+                                    .foregroundStyle(HumTheme.ink)
                                 Text(AdhkarCatalog.khatamDuaArabic)
                                     .font(.title3)
+                                    .foregroundStyle(HumTheme.ink)
                                     .multilineTextAlignment(.trailing)
                                 Text(AdhkarCatalog.khatamDuaTranslation)
                                     .font(.caption)

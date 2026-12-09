@@ -62,8 +62,9 @@ fun AyahIdentifyCard(
 
     Surface(
         shape = RoundedCornerShape(16.dp),
-        color = HumPalette.Card,
-        border = BorderStroke(1.dp, HumPalette.Rule),
+        color = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
     ) {
         Column(
             modifier = Modifier
@@ -170,10 +171,11 @@ fun AyahIdentifyCard(
                     engine.matches.forEachIndexed { idx, match ->
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = if (idx == 0) HumPalette.Mint.copy(alpha = 0.16f) else HumPalette.Paper,
+                            color = if (idx == 0) HumPalette.Mint.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             border = BorderStroke(
                                 1.dp,
-                                if (idx == 0) HumPalette.MintDeep else HumPalette.Rule,
+                                if (idx == 0) HumPalette.MintDeep else MaterialTheme.colorScheme.outline,
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()

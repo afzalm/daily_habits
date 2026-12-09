@@ -112,7 +112,11 @@ fun MushafScreen(store: KhatamStore, identifyEngine: AyahIdentifyEngine) {
                     )
 
                     if (store.currentPage == KhatamStore.totalPages) {
-                        Surface(shape = RoundedCornerShape(12.dp), color = HumPalette.Hill) {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = HumPalette.Hill,
+                            contentColor = HumPalette.Ink,
+                        ) {
                             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text(AdhkarCatalog.KHATAM_DUA_TITLE, style = MaterialTheme.typography.titleMedium)
                                 Text(AdhkarCatalog.KHATAM_DUA_ARABIC, fontSize = 20.sp, textAlign = TextAlign.Right, modifier = Modifier.fillMaxWidth())
