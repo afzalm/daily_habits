@@ -5,11 +5,16 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.thauba.daily.data.AdhkarCatalog
@@ -17,13 +22,19 @@ import com.thauba.daily.data.KhatamStore
 import com.thauba.daily.model.MushafStyle
 import com.thauba.daily.model.QuranScript
 import com.thauba.daily.theme.HumPalette
+import com.thauba.daily.theme.QuranFonts
 import com.thauba.daily.voice.AyahIdentifyEngine
 
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun MushafScreen(store: KhatamStore, identifyEngine: AyahIdentifyEngine) {
+    val context = LocalContext.current
     var showStyle by remember { mutableStateOf(false) }
     var showIdentify by remember { mutableStateOf(false) }
     val verses = store.versesForPage(store.currentPage)
+    val quranFont = remember(store.script, store.mushafStyle) {
+        QuranFonts.forMushaf(context.assets, store.script, store.mushafStyle)
+    }
 
     val sheetBg = when (store.mushafStyle) {
         MushafStyle.MADANI -> HumPalette.Card
@@ -43,40 +54,85 @@ fun MushafScreen(store: KhatamStore, identifyEngine: AyahIdentifyEngine) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .padding(horizontal = 12.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Page ${store.currentPage} / ${KhatamStore.totalPages}", style = MaterialTheme.typography.labelLarge)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedButton(onClick = { showIdentify = !showIdentify }) { Text("Identify") }
-                OutlinedButton(onClick = { showStyle = !showStyle }) { Text("Style") }
-                OutlinedButton(onClick = { store.arabicFontSp = (store.arabicFontSp - 2f).coerceAtLeast(18f) }) { Text("A-") }
-                OutlinedButton(onClick = { store.arabicFontSp = (store.arabicFontSp + 2f).coerceAtMost(40f) }) { Text("A+") }
-            }
-        }
-
-        if (showIdentify) {
-            Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
-                AyahIdentifyCard(
-                    engine = identifyEngine,
-                    onSelectPage = { page ->
-                        store.setBookmark(page)
-                        showIdentify = false
-                    },
-                )
+            Text(
+                "Page ${store.currentPage}/${KhatamStore.totalPages}",
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(
+                    onClick = { showIdentify = true },
+                    modifier = Modifier.size(36.dp),
+                ) {
+                    Icon(Icons.Default.Search, contentDescription = "Ayah Identify / Voice Search")
+                }
+                IconButton(
+                    onClick = { showStyle = !showStyle },
+                    modifier = Modifier.size(36.dp),
+                ) {
+                    Icon(
+                        Icons.Default.Palette,
+                        contentDescription = "Script & Style",
+                        tint = if (showStyle) MaterialTheme.colorScheme.primary else LocalContentColor.current,
+                    )
+                }
+                OutlinedButton(
+                    onClick = { store.arabicFontSp = (store.arabicFontSp - 2f).coerceAtLeast(18f) },
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                    modifier = Modifier.height(34.dp),
+                ) { Text("A-") }
+                OutlinedButton(
+                    onClick = { store.arabicFontSp = (store.arabicFontSp + 2f).coerceAtMost(42f) },
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                    modifier = Modifier.height(34.dp),
+                ) { Text("A+") }
             }
         }
 
         if (showStyle) {
             Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = store.script == QuranScript.UTHMANI, onClick = { store.script = QuranScript.UTHMANI }, label = { Text("Uthmani") })
-                    FilterChip(selected = store.script == QuranScript.INDOPAK, onClick = { store.script = QuranScript.INDOPAK }, label = { Text("IndoPak") })
+                    FilterChip(
+                        selected = store.script == QuranScript.UTHMANI,
+                        onClick = {
+                            store.script = QuranScript.UTHMANI
+                            if (store.mushafStyle == MushafStyle.INDOPAK) {
+                                store.mushafStyle = MushafStyle.MADANI
+                            }
+                        },
+                        label = { Text("Uthmani") },
+                    )
+                    FilterChip(
+                        selected = store.script == QuranScript.INDOPAK,
+                        onClick = {
+                            store.script = QuranScript.INDOPAK
+                            store.mushafStyle = MushafStyle.INDOPAK
+                        },
+                        label = { Text("IndoPak") },
+                    )
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
                     for (style in MushafStyle.entries) {
-                        FilterChip(selected = store.mushafStyle == style, onClick = { store.mushafStyle = style }, label = { Text(style.label.substringBefore(" ")) })
+                        FilterChip(
+                            selected = store.mushafStyle == style,
+                            onClick = {
+                                store.mushafStyle = style
+                                if (style == MushafStyle.INDOPAK) {
+                                    store.script = QuranScript.INDOPAK
+                                }
+                            },
+                            label = { Text(style.label.substringBefore(" ")) },
+                        )
                     }
                 }
             }
@@ -104,8 +160,9 @@ fun MushafScreen(store: KhatamStore, identifyEngine: AyahIdentifyEngine) {
                     }
                     Text(
                         text = bodyText.ifEmpty { "Loading Mushaf page ${store.currentPage}…" },
+                        fontFamily = quranFont,
                         fontSize = store.arabicFontSp.sp,
-                        lineHeight = (store.arabicFontSp * 1.75f).sp,
+                        lineHeight = (store.arabicFontSp * 1.85f).sp,
                         color = sheetInk,
                         textAlign = TextAlign.Right,
                         modifier = Modifier.fillMaxWidth()
@@ -119,7 +176,14 @@ fun MushafScreen(store: KhatamStore, identifyEngine: AyahIdentifyEngine) {
                         ) {
                             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text(AdhkarCatalog.KHATAM_DUA_TITLE, style = MaterialTheme.typography.titleMedium)
-                                Text(AdhkarCatalog.KHATAM_DUA_ARABIC, fontSize = 20.sp, textAlign = TextAlign.Right, modifier = Modifier.fillMaxWidth())
+                                Text(
+                                    AdhkarCatalog.KHATAM_DUA_ARABIC,
+                                    fontFamily = quranFont,
+                                    fontSize = 20.sp,
+                                    lineHeight = 36.sp,
+                                    textAlign = TextAlign.Right,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
                                 Text(AdhkarCatalog.KHATAM_DUA_TRANSLATION, style = MaterialTheme.typography.bodySmall)
                             }
                         }
@@ -132,24 +196,44 @@ fun MushafScreen(store: KhatamStore, identifyEngine: AyahIdentifyEngine) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             OutlinedButton(
                 onClick = { store.setBookmark(store.currentPage + 1) },
-                enabled = store.currentPage < KhatamStore.totalPages
-            ) { Text("Next Page") }
+                enabled = store.currentPage < KhatamStore.totalPages,
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                modifier = Modifier.weight(1f),
+            ) { Text("Next", maxLines = 1, overflow = TextOverflow.Ellipsis) }
 
             Button(
                 onClick = { store.markPagesComplete(1) },
-                colors = ButtonDefaults.buttonColors(containerColor = HumPalette.Accent, contentColor = HumPalette.Ink)
-            ) { Text("Mark Page Read") }
+                colors = ButtonDefaults.buttonColors(containerColor = HumPalette.Accent, contentColor = HumPalette.Ink),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                modifier = Modifier.weight(1.2f),
+            ) { Text("Mark Read", maxLines = 1, overflow = TextOverflow.Ellipsis) }
 
             OutlinedButton(
                 onClick = { store.setBookmark(store.currentPage - 1) },
-                enabled = store.currentPage > 1
-            ) { Text("Previous") }
+                enabled = store.currentPage > 1,
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                modifier = Modifier.weight(1f),
+            ) { Text("Previous", maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        }
+    }
+
+    if (showIdentify) {
+        ModalBottomSheet(onDismissRequest = { showIdentify = false }) {
+            Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                AyahIdentifyCard(
+                    engine = identifyEngine,
+                    onSelectPage = { page ->
+                        store.setBookmark(page)
+                        showIdentify = false
+                    },
+                )
+            }
         }
     }
 }

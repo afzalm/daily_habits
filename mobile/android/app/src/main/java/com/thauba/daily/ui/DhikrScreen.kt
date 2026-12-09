@@ -2,16 +2,15 @@ package com.thauba.daily.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -21,9 +20,13 @@ import com.thauba.daily.data.AdhkarCatalog
 import com.thauba.daily.data.KhatamStore
 import com.thauba.daily.model.DhikrCategory
 import com.thauba.daily.theme.HumPalette
+import com.thauba.daily.theme.QuranFonts
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DhikrScreen(store: KhatamStore, player: DhikrAudioPlayer) {
+    val context = LocalContext.current
+    val arabicFont = remember { QuranFonts.arabicDefault(context.assets) }
     var activeTab by remember { mutableStateOf(DhikrCategory.MORNING) }
     var search by remember { mutableStateOf("") }
 
@@ -46,17 +49,18 @@ fun DhikrScreen(store: KhatamStore, player: DhikrAudioPlayer) {
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         )
 
-        Row(
+        FlowRow(
             modifier = Modifier
-                .horizontalScroll(rememberScrollState())
+                .fillMaxWidth()
                 .padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             for (cat in DhikrCategory.entries) {
                 FilterChip(
                     selected = activeTab == cat,
                     onClick = { activeTab = cat },
-                    label = { Text(cat.label) }
+                    label = { Text(cat.label, maxLines = 1) }
                 )
             }
         }
@@ -93,8 +97,16 @@ fun DhikrScreen(store: KhatamStore, player: DhikrAudioPlayer) {
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedButton(onClick = { store.arabicFontSp = (store.arabicFontSp - 2f).coerceAtLeast(18f) }) { Text("A-") }
-                OutlinedButton(onClick = { store.arabicFontSp = (store.arabicFontSp + 2f).coerceAtMost(38f) }) { Text("A+") }
+                OutlinedButton(
+                    onClick = { store.arabicFontSp = (store.arabicFontSp - 2f).coerceAtLeast(18f) },
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                    modifier = Modifier.height(34.dp),
+                ) { Text("A-") }
+                OutlinedButton(
+                    onClick = { store.arabicFontSp = (store.arabicFontSp + 2f).coerceAtMost(38f) },
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                    modifier = Modifier.height(34.dp),
+                ) { Text("A+") }
             }
         }
 
@@ -109,6 +121,7 @@ fun DhikrScreen(store: KhatamStore, player: DhikrAudioPlayer) {
                 Surface(
                     shape = RoundedCornerShape(16.dp),
                     color = if (done) HumPalette.Hill else HumPalette.Card,
+                    contentColor = HumPalette.Ink,
                     border = BorderStroke(1.dp, if (done) HumPalette.MintDeep else HumPalette.Rule),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -131,6 +144,7 @@ fun DhikrScreen(store: KhatamStore, player: DhikrAudioPlayer) {
                         if (item.bismillah) {
                             Text(
                                 text = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+                                fontFamily = arabicFont,
                                 fontSize = (store.arabicFontSp * 0.85f).sp,
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.fillMaxWidth()
@@ -138,8 +152,9 @@ fun DhikrScreen(store: KhatamStore, player: DhikrAudioPlayer) {
                         }
                         Text(
                             text = item.arabic,
+                            fontFamily = arabicFont,
                             fontSize = store.arabicFontSp.sp,
-                            lineHeight = (store.arabicFontSp * 1.65f).sp,
+                            lineHeight = (store.arabicFontSp * 1.75f).sp,
                             textAlign = TextAlign.Right,
                             modifier = Modifier.fillMaxWidth()
                         )

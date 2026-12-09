@@ -5,8 +5,11 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -19,6 +22,7 @@ import com.thauba.daily.voice.AyahIdentifyEngine
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TodayScreen(
     store: KhatamStore,
@@ -26,6 +30,7 @@ fun TodayScreen(
     onOpenMushaf: () -> Unit,
     onOpenPrayer: () -> Unit,
 ) {
+    var showIdentifySheet by remember { mutableStateOf(false) }
     val today = LocalDate.now()
     val hijri = SunnahFastingEngine.hijriParts(today)
     val times = PrayerCalculator.calculateTimes(today, store.prayerSettings)
@@ -52,9 +57,29 @@ fun TodayScreen(
                 modifier = Modifier.padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text(hijri.formatted, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
-                    Text("${(store.progressFraction * 100).toInt()}% complete", style = MaterialTheme.typography.labelMedium)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text("${(store.progressFraction * 100).toInt()}% complete", style = MaterialTheme.typography.labelMedium)
+                        IconButton(
+                            onClick = { showIdentifySheet = true },
+                            modifier = Modifier.size(32.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Search,
+                                contentDescription = "Ayah Identify / Voice Search",
+                                tint = HumPalette.Ink,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    }
                 }
                 Text("Daily Tilāwa & Adhkār", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = HumPalette.Ink)
                 Text("Daily Quran Recitation & Prayers", style = MaterialTheme.typography.bodyMedium, color = HumPalette.Ink)
@@ -77,15 +102,6 @@ fun TodayScreen(
                 }
             }
         }
-
-        // Ayah Identify / Voice Search
-        AyahIdentifyCard(
-            engine = identifyEngine,
-            onSelectPage = { page ->
-                store.setBookmark(page)
-                onOpenMushaf()
-            },
-        )
 
         // Day-Prior Fasting Reminders
         if (reminders.isNotEmpty()) {
@@ -121,6 +137,21 @@ fun TodayScreen(
                         Text(times[key]?.format(timeFmt) ?: "--", style = MaterialTheme.typography.bodyMedium, color = HumPalette.Muted)
                     }
                 }
+            }
+        }
+    }
+
+    if (showIdentifySheet) {
+        ModalBottomSheet(onDismissRequest = { showIdentifySheet = false }) {
+            Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                AyahIdentifyCard(
+                    engine = identifyEngine,
+                    onSelectPage = { page ->
+                        store.setBookmark(page)
+                        showIdentifySheet = false
+                        onOpenMushaf()
+                    },
+                )
             }
         }
     }

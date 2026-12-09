@@ -15,6 +15,7 @@ import com.thauba.daily.data.KhatamStore
 import com.thauba.daily.model.KhatamPacePreset
 import com.thauba.daily.theme.HumPalette
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun KhatamPlanScreen(store: KhatamStore) {
     Column(
@@ -33,12 +34,16 @@ fun KhatamPlanScreen(store: KhatamStore) {
                 Text("Khatam Plan", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Text("Choose a steady rhythm from Al-Fātiḥah to An-Nās.", style = MaterialTheme.typography.bodySmall, color = HumPalette.Muted)
 
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    for (preset in KhatamPacePreset.entries.take(3)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    for (preset in KhatamPacePreset.entries) {
                         FilterChip(
                             selected = store.preset == preset,
                             onClick = { store.setPace(preset) },
-                            label = { Text(preset.label) }
+                            label = { Text(preset.label, maxLines = 1) }
                         )
                     }
                 }
@@ -48,7 +53,10 @@ fun KhatamPlanScreen(store: KhatamStore) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Split across 5 prayers (${store.pagesPerPrayer} pages/prayer)")
+                    Text(
+                        "Split across 5 prayers (${store.pagesPerPrayer} pages/prayer)",
+                        modifier = Modifier.weight(1f).padding(end = 12.dp),
+                    )
                     Switch(
                         checked = store.splitAcrossPrayers,
                         onCheckedChange = { store.splitAcrossPrayers = it }
@@ -60,10 +68,19 @@ fun KhatamPlanScreen(store: KhatamStore) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Current Bookmark: Page ${store.currentPage}")
+                    Text(
+                        "Current Bookmark: Page ${store.currentPage}",
+                        modifier = Modifier.weight(1f).padding(end = 12.dp),
+                    )
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        OutlinedButton(onClick = { store.setBookmark(store.currentPage - 1) }) { Text("-1") }
-                        OutlinedButton(onClick = { store.setBookmark(store.currentPage + 1) }) { Text("+1") }
+                        OutlinedButton(
+                            onClick = { store.setBookmark(store.currentPage - 1) },
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        ) { Text("-1") }
+                        OutlinedButton(
+                            onClick = { store.setBookmark(store.currentPage + 1) },
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        ) { Text("+1") }
                     }
                 }
             }

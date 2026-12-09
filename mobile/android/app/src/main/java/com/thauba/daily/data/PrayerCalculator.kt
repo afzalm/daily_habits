@@ -32,7 +32,7 @@ object PrayerCalculator {
         val jd = julianDay(date.year, date.monthValue, date.dayOfMonth) - settings.longitude / (15.0 * 24.0)
         val (decl, eqt) = sunPosition(jd)
 
-        val tzHours = TimeZone.getTimeZone(zoneId).rawOffset / 3_600_000.0
+        val tzHours = zoneId.rules.getOffset(date.atStartOfDay(zoneId).toInstant()).totalSeconds / 3600.0
         val noonHours = 12.0 + tzHours - (settings.longitude / 15.0) - (eqt / 60.0)
 
         val fajrDelta = hourAngle(settings.latitude, decl, -settings.method.fajrAngle)
