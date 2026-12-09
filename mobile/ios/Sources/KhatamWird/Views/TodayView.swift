@@ -83,6 +83,12 @@ public struct TodayView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 20))
                     .overlay(RoundedRectangle(cornerRadius: 20).stroke(HumTheme.accentDeep, lineWidth: 1))
 
+                    // Ayah Identify / Voice Search
+                    AyahIdentifyView { page in
+                        store.setBookmark(page: page)
+                        selectedTab = 1
+                    }
+
                     // Day-prior Fasting Reminders
                     if !fastingReminders.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {

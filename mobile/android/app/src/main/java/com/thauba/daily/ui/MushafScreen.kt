@@ -17,10 +17,12 @@ import com.thauba.daily.data.KhatamStore
 import com.thauba.daily.model.MushafStyle
 import com.thauba.daily.model.QuranScript
 import com.thauba.daily.theme.HumPalette
+import com.thauba.daily.voice.AyahIdentifyEngine
 
 @Composable
-fun MushafScreen(store: KhatamStore) {
+fun MushafScreen(store: KhatamStore, identifyEngine: AyahIdentifyEngine) {
     var showStyle by remember { mutableStateOf(false) }
+    var showIdentify by remember { mutableStateOf(false) }
     val verses = store.versesForPage(store.currentPage)
 
     val sheetBg = when (store.mushafStyle) {
@@ -47,9 +49,22 @@ fun MushafScreen(store: KhatamStore) {
         ) {
             Text("Page ${store.currentPage} / ${KhatamStore.totalPages}", style = MaterialTheme.typography.labelLarge)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                OutlinedButton(onClick = { showIdentify = !showIdentify }) { Text("Identify") }
                 OutlinedButton(onClick = { showStyle = !showStyle }) { Text("Style") }
                 OutlinedButton(onClick = { store.arabicFontSp = (store.arabicFontSp - 2f).coerceAtLeast(18f) }) { Text("A-") }
                 OutlinedButton(onClick = { store.arabicFontSp = (store.arabicFontSp + 2f).coerceAtMost(40f) }) { Text("A+") }
+            }
+        }
+
+        if (showIdentify) {
+            Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+                AyahIdentifyCard(
+                    engine = identifyEngine,
+                    onSelectPage = { page ->
+                        store.setBookmark(page)
+                        showIdentify = false
+                    },
+                )
             }
         }
 

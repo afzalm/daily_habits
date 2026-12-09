@@ -4,6 +4,7 @@ public struct MushafView: View {
     @EnvironmentObject private var store: KhatamStore
     @State private var selectedWord: (arabic: String, meaning: String, transliteration: String, verseKey: String)?
     @State private var showStyleSheet = false
+    @State private var showIdentifySheet = false
 
     public init() {}
 
@@ -40,6 +41,8 @@ public struct MushafView: View {
                     Text("Page \(store.plan.currentPage) of \(KhatamStore.totalPages)")
                         .font(.caption.weight(.semibold))
                     Spacer()
+                    Button("Identify") { showIdentifySheet.toggle() }
+                        .font(.caption.weight(.semibold))
                     Button("Style") { showStyleSheet.toggle() }
                         .font(.caption.weight(.semibold))
                     Button("A-") { store.plan.arabicFontSize = max(18, store.plan.arabicFontSize - 2) }
@@ -50,6 +53,15 @@ public struct MushafView: View {
                 .padding(.horizontal)
                 .padding(.vertical, 8)
                 .background(HumTheme.card)
+
+                if showIdentifySheet {
+                    AyahIdentifyView { page in
+                        store.setBookmark(page: page)
+                        showIdentifySheet = false
+                    }
+                    .padding(.horizontal)
+                    .padding(.top, 8)
+                }
 
                 if showStyleSheet {
                     VStack(spacing: 8) {

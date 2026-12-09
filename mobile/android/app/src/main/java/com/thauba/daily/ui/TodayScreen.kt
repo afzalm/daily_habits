@@ -15,12 +15,14 @@ import com.thauba.daily.data.PrayerCalculator
 import com.thauba.daily.data.SunnahFastingEngine
 import com.thauba.daily.model.PrayerKey
 import com.thauba.daily.theme.HumPalette
+import com.thauba.daily.voice.AyahIdentifyEngine
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 @Composable
 fun TodayScreen(
     store: KhatamStore,
+    identifyEngine: AyahIdentifyEngine,
     onOpenMushaf: () -> Unit,
     onOpenPrayer: () -> Unit,
 ) {
@@ -75,6 +77,15 @@ fun TodayScreen(
                 }
             }
         }
+
+        // Ayah Identify / Voice Search
+        AyahIdentifyCard(
+            engine = identifyEngine,
+            onSelectPage = { page ->
+                store.setBookmark(page)
+                onOpenMushaf()
+            },
+        )
 
         // Day-Prior Fasting Reminders
         if (reminders.isNotEmpty()) {

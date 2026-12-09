@@ -16,14 +16,19 @@ import com.thauba.daily.audio.DhikrAudioPlayer
 import com.thauba.daily.data.KhatamStore
 import com.thauba.daily.theme.KhatamWirdTheme
 import com.thauba.daily.ui.*
+import com.thauba.daily.voice.AyahIdentifyEngine
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val store = KhatamStore(applicationContext)
         val player = DhikrAudioPlayer(applicationContext)
+        val identifyEngine = AyahIdentifyEngine(applicationContext, store)
 
         setContent {
+            DisposableEffect(Unit) {
+                onDispose { identifyEngine.dispose() }
+            }
             KhatamWirdTheme(darkTheme = store.darkTheme) {
                 var tab by remember { mutableIntStateOf(0) }
 
@@ -70,10 +75,11 @@ class MainActivity : ComponentActivity() {
                         when (tab) {
                             0 -> TodayScreen(
                                 store = store,
+                                identifyEngine = identifyEngine,
                                 onOpenMushaf = { tab = 1 },
                                 onOpenPrayer = { tab = 4 },
                             )
-                            1 -> MushafScreen(store = store)
+                            1 -> MushafScreen(store = store, identifyEngine = identifyEngine)
                             2 -> DhikrScreen(store = store, player = player)
                             3 -> KhatamPlanScreen(store = store)
                             4 -> PrayerQiblaScreen(store = store)

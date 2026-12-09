@@ -13,7 +13,10 @@ let package = Package(
     targets: [
         .target(
             name: "KhatamWirdCore",
-            path: "Sources/KhatamWird"
+            path: "Sources/KhatamWird",
+            resources: [
+                .copy("Resources/tilawa-bridge")
+            ]
         )
     ]
 )
