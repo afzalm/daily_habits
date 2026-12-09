@@ -16,6 +16,19 @@ const customPagesInput = ref(plan.value.pagesPerDay)
 const bookmarkInput = ref(Math.min(TOTAL_MUSHAF_PAGES, plan.value.currentPage))
 const { trackEvent } = useAnalytics()
 
+useSeoMeta({
+  title: 'Quran Khatam Planner (30-Day & Custom) — Quran Daily',
+  description:
+    'Plan a 30-day, 15-day, 60-day, or custom Quran Khatam anchored to the 5 daily prayers. Track pages per prayer, bookmarks, and completed Khatams offline.',
+  ogTitle: 'Quran Khatam Planner — Quran Daily',
+  ogDescription:
+    'Finish the Quran at your own pace with prayer-anchored daily reading targets (30-day, 15-day, 60-day, or custom).',
+  ogUrl: 'https://daily.thauba.com/plan',
+})
+useHead({
+  link: [{ rel: 'canonical', href: 'https://daily.thauba.com/plan' }],
+})
+
 function selectPace(id: Parameters<typeof setPacePreset>[0]) {
   setPacePreset(id)
   trackEvent('khatam_pace_changed', { preset: id })

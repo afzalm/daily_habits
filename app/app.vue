@@ -13,7 +13,7 @@ const route = useRoute()
 const { plan, toggleTheme } = useKhatamStore()
 const { hijri, nextPrayer } = usePrayerAndHijri()
 const { ensureIndexLoaded } = useQuranBundle()
-const { canPromptNative, isIos, showInstallBanner, showManualSteps, installApp, dismissBanner } = usePwaInstall()
+const { canPromptNative, showInstallBanner, installApp, dismissBanner } = usePwaInstall()
 const { playingId: dhikrPlayingId } = useDhikrAudio()
 const { isPlaying: qariIsPlaying } = useQariAudio()
 const { trackEvent, trackPageView } = useAnalytics()
@@ -141,15 +141,6 @@ function onToggleTheme() {
             Add to your home screen for full-screen offline Mushaf reading, Adhkār audio, and prayer times.
           </p>
         </div>
-
-        <p v-if="showManualSteps" class="card-muted" style="font-size: var(--text-sm);">
-          <template v-if="isIos">
-            Tap the <strong>Share (⎋)</strong> button at the bottom of Safari, then select <strong>Add to Home Screen</strong>.
-          </template>
-          <template v-else>
-            Open your browser menu (<strong>⋮</strong>) and tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.
-          </template>
-        </p>
 
         <div class="row">
           <button type="button" class="btn btn-primary" style="width: 100%;" @click="installApp">

@@ -11,6 +11,19 @@ import type { DhikrCategory } from '~/types/khatam'
 const route = useRoute()
 const router = useRouter()
 
+useSeoMeta({
+  title: 'Daily Adhkār & Hisn al-Muslim Audio — Quran Daily',
+  description:
+    'Recite and listen to authentic morning Adhkār, evening Adhkār, after-prayer Dhikr, and Khatam Duā with Arabic text, transliteration, English translation, Hadith references, and Play All audio.',
+  ogTitle: 'Daily Adhkār & Hisn al-Muslim Audio — Quran Daily',
+  ogDescription:
+    'Authentic morning, evening, and after-prayer Adhkār with HD audio, Play All mode, tap counters, and verified Hadith references.',
+  ogUrl: 'https://daily.thauba.com/dhikr',
+})
+useHead({
+  link: [{ rel: 'canonical', href: 'https://daily.thauba.com/dhikr' }],
+})
+
 const { plan, updatePlan, getDhikrCount, incrementDhikr, resetDhikrCategory, categoryProgress } = useKhatamStore()
 const { recommendedDhikrCategory } = usePrayerAndHijri()
 const { trackEvent } = useAnalytics()

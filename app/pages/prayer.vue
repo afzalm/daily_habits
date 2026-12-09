@@ -19,6 +19,19 @@ const {
 } = usePrayerAndHijri()
 const { trackEvent } = useAnalytics()
 
+useSeoMeta({
+  title: 'Prayer Times, Hijri Calendar & Sunnah Fasting — Quran Daily',
+  description:
+    'Check accurate local Islamic prayer times (Fajr, Dhuhr, Asr, Maghrib, Isha), live next-prayer countdown, Hijri calendar date, and upcoming Sunnah fasting days.',
+  ogTitle: 'Prayer Times, Hijri Calendar & Sunnah Fasting — Quran Daily',
+  ogDescription:
+    'Accurate local Salah times, Hijri date, and Monday/Thursday & Ayyām al-Bīḍ Sunnah fasting reminders.',
+  ogUrl: 'https://daily.thauba.com/prayer',
+})
+useHead({
+  link: [{ rel: 'canonical', href: 'https://daily.thauba.com/prayer' }],
+})
+
 function onDetectLocation() {
   detectLocation()
   trackEvent('prayer_location_detected')

@@ -20,6 +20,19 @@ import type {
 const route = useRoute()
 const router = useRouter()
 
+useSeoMeta({
+  title: 'Read Offline Mushaf — Quran Daily (Uthmani & IndoPak)',
+  description:
+    'Read the full 604-page Quran offline in Uthmani (Madani Hafs) or IndoPak (Nastaleeq) script with Qari recitation audio and calm paper themes.',
+  ogTitle: 'Read Offline Mushaf — Quran Daily',
+  ogDescription:
+    'Full 604-page offline Quran Mushaf in Uthmani & IndoPak scripts with Qari audio and daily Khatam progress tracking.',
+  ogUrl: 'https://daily.thauba.com/read',
+})
+useHead({
+  link: [{ rel: 'canonical', href: 'https://daily.thauba.com/read' }],
+})
+
 const {
   plan,
   todaySliceStart,

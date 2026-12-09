@@ -65,6 +65,7 @@ export function usePwaInstall() {
   function onBeforeInstallPrompt(e: Event) {
     e.preventDefault()
     deferredPrompt.value = e as BeforeInstallPromptEvent
+    showManualSteps.value = false
   }
 
   function onAppInstalled() {
@@ -93,7 +94,8 @@ export function usePwaInstall() {
     isStandalone.value = Boolean(standaloneMatch || iosStandalone)
 
     const ua = window.navigator.userAgent || ''
-    isIos.value = /iPhone|iPad|iPod/i.test(ua)
+    const isIpadOs = /Macintosh/i.test(ua) && (window.navigator.maxTouchPoints || 0) > 1
+    isIos.value = /iPhone|iPad|iPod/i.test(ua) || isIpadOs
     const coarsePointer = window.matchMedia?.('(pointer: coarse)').matches ?? false
     isMobile.value = isIos.value || /Android|webOS|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua) || coarsePointer
 
@@ -111,12 +113,12 @@ export function usePwaInstall() {
       })
     }
 
-    if (!isStandalone.value && !delayTimer) {
+    if (!isStandalone.value && !isIos.value && !delayTimer) {
       delayTimer = setTimeout(() => {
         delayElapsed.value = true
-        if (!dismissedThisVisit.value && (isMobile.value || Boolean(deferredPrompt.value))) {
+        if (!dismissedThisVisit.value && canPromptNative.value) {
           trackEvent('pwa_install_prompt_shown', {
-            platform: isIos.value ? 'ios' : isMobile.value ? 'android_or_mobile' : 'desktop',
+            platform: isMobile.value ? 'android_or_mobile' : 'desktop',
           })
         }
       }, 3000)
@@ -136,12 +138,12 @@ export function usePwaInstall() {
     window.removeEventListener('appinstalled', onAppInstalled)
   })
 
-  const canPromptNative = computed(() => Boolean(deferredPrompt.value) && !isStandalone.value)
+  const canPromptNative = computed(() => Boolean(deferredPrompt.value) && !isStandalone.value && !isIos.value)
 
-  // Appears 3 seconds after load on mobile (or desktop when native prompt is ready) if not installed
+  // Appears 3 seconds after load only when the browser's native 1-click install prompt is ready (never on iOS)
   const showInstallBanner = computed(() => {
-    if (isStandalone.value || dismissedThisVisit.value || !delayElapsed.value) return false
-    return isMobile.value || canPromptNative.value
+    if (isIos.value || isStandalone.value || dismissedThisVisit.value || !delayElapsed.value) return false
+    return canPromptNative.value
   })
 
   async function installApp() {
@@ -162,6 +164,8 @@ export function usePwaInstall() {
       }
       deferredPrompt.value = null
       ;(window as any).__pwaPrompt = null
+      dismissedThisVisit.value = true
+      showManualSteps.value = false
       return
     }
     // Fallback when browser doesn't support native prompt (e.g. iOS Safari)

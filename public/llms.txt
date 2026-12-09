@@ -1,0 +1,22 @@
+# Quran Daily
+
+> Free, ad-free, offline-first Quran Khatam, Mushaf reader, daily Adhkar (with audio), and Islamic prayer rhythm app at https://daily.thauba.com
+
+## Overview
+
+Quran Daily (also known as Khatam & Wird) helps Muslims maintain a calm, consistent daily relationship with the Quran and Sunnah remembrance without ads, accounts, or tracking walls. All reading progress, bookmarks, and dhikr counters stay privately on the user's device and work offline as an installable Progressive Web App (PWA).
+
+## Core Features
+
+- **Prayer-Anchored Daily Khatam Planner (`/plan`, `/`)**: Split the 604-page Mushaf into a 30-day (20 pages/day, 4 pages per prayer), 15-day, 60-day, or custom daily pace with automatic daily slices, prayer slot checkboxes, and Khatam completion history.
+- **Offline Mushaf Reader (`/read`)**: Read the complete 604-page Quran offline in Uthmani (Madani Hafs) or IndoPak (Nastaleeq) scripts, with Qari recitation audio, adjustable Arabic typography, and light/dark reading themes.
+- **Daily Adhkar & Hisn al-Muslim (`/dhikr`)**: Verified morning Adhkar (Adhkar al-Sabah), evening Adhkar (Adhkar al-Masa), after-prayer Dhikr, and Khatam Dua with Arabic text, transliteration, English translation, Hadith references, tap counters, and HD audio with sequential Play All playback.
+- **Prayer Times, Hijri Calendar & Sunnah Fasting (`/prayer`)**: Local Salah timetable with automatic location detection or city presets, live countdown to the next prayer, Hijri date, and upcoming Sunnah fasting reminders (Mondays, Thursdays, and Ayyam al-Bid).
+
+## Key URLs
+
+- Home / Today's Wird: https://daily.thauba.com/
+- Read Offline Mushaf: https://daily.thauba.com/read
+- Daily Adhkar & Audio: https://daily.thauba.com/dhikr
+- Khatam Planner: https://daily.thauba.com/plan
+- Prayer Times & Fasting: https://daily.thauba.com/prayer
