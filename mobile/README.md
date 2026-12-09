@@ -1,4 +1,4 @@
-# Khatam & Wird — Native Mobile Apps (`mobility` branch)
+# Quran Daily — Native Mobile Apps (`mobility` branch)
 
 Native **Android (Kotlin + Jetpack Compose)** and **iOS (Swift + SwiftUI)** apps sharing the exact same offline Quran Foundation bundle (`public/data/quran/`), self-hosted Adhkār audio (`public/audio/dhikr/`), and Mushaf fonts (`public/fonts/`).
 

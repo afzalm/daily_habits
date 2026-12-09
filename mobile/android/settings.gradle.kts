@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "KhatamWird"
+rootProject.name = "QuranDaily"
 include(":app")
