@@ -1,0 +1,19 @@
+// swift-tools-version: 5.9
+import PackageDescription
+
+let package = Package(
+    name: "KhatamWird",
+    platforms: [
+        .iOS(.v17),
+        .macOS(.v14)
+    ],
+    products: [
+        .library(name: "KhatamWirdCore", targets: ["KhatamWirdCore"])
+    ],
+    targets: [
+        .target(
+            name: "KhatamWirdCore",
+            path: "Sources/KhatamWird"
+        )
+    ]
+)

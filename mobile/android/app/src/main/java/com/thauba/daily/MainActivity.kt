@@ -1,0 +1,86 @@
+package com.thauba.daily
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import com.thauba.daily.audio.DhikrAudioPlayer
+import com.thauba.daily.data.KhatamStore
+import com.thauba.daily.theme.KhatamWirdTheme
+import com.thauba.daily.ui.*
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val store = KhatamStore(applicationContext)
+        val player = DhikrAudioPlayer(applicationContext)
+
+        setContent {
+            KhatamWirdTheme(darkTheme = store.darkTheme) {
+                var tab by remember { mutableIntStateOf(0) }
+
+                Scaffold(
+                    bottomBar = {
+                        Column {
+                            GlobalAudioBar(player = player)
+                            NavigationBar {
+                                NavigationBarItem(
+                                    selected = tab == 0,
+                                    onClick = { tab = 0 },
+                                    icon = { Icon(Icons.Default.Home, contentDescription = "Today") },
+                                    label = { Text("Today") }
+                                )
+                                NavigationBarItem(
+                                    selected = tab == 1,
+                                    onClick = { tab = 1 },
+                                    icon = { Icon(Icons.Default.MenuBook, contentDescription = "Read") },
+                                    label = { Text("Read") }
+                                )
+                                NavigationBarItem(
+                                    selected = tab == 2,
+                                    onClick = { tab = 2 },
+                                    icon = { Icon(Icons.Default.Schedule, contentDescription = "Dhikr") },
+                                    label = { Text("Dhikr") }
+                                )
+                                NavigationBarItem(
+                                    selected = tab == 3,
+                                    onClick = { tab = 3 },
+                                    icon = { Icon(Icons.Default.Checklist, contentDescription = "Khatam") },
+                                    label = { Text("Khatam") }
+                                )
+                                NavigationBarItem(
+                                    selected = tab == 4,
+                                    onClick = { tab = 4 },
+                                    icon = { Icon(Icons.Default.Explore, contentDescription = "Prayer") },
+                                    label = { Text("Prayer") }
+                                )
+                            }
+                        }
+                    }
+                ) { padding ->
+                    Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+                        when (tab) {
+                            0 -> TodayScreen(
+                                store = store,
+                                onOpenMushaf = { tab = 1 },
+                                onOpenPrayer = { tab = 4 },
+                            )
+                            1 -> MushafScreen(store = store)
+                            2 -> DhikrScreen(store = store, player = player)
+                            3 -> KhatamPlanScreen(store = store)
+                            4 -> PrayerQiblaScreen(store = store)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
