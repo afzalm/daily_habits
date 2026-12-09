@@ -90,8 +90,8 @@ class AyahIdentifyEngine(
         }, "AndroidTilawa")
 
         wv.webChromeClient = object : WebChromeClient() {
-            override fun onConsoleMessage(consoleMessage: ConsoleMessage): Boolean {
-                if (consoleMessage.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
+            override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
+                if (consoleMessage?.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
                     val msg = consoleMessage.message()
                     mainHandler.post {
                         if (status == IdentifyStatus.LOADING && errorMessage == null) {
@@ -112,14 +112,14 @@ class AyahIdentifyEngine(
             }
 
             override fun onReceivedError(
-                view: WebView,
-                request: WebResourceRequest,
-                error: WebResourceError,
+                view: WebView?,
+                request: WebResourceRequest?,
+                error: WebResourceError?,
             ) {
-                if (request.isForMainFrame) {
+                if (request?.isForMainFrame == true) {
                     mainHandler.post {
                         status = IdentifyStatus.ERROR
-                        errorMessage = "Bridge load error: ${error.description}"
+                        errorMessage = "Bridge load error: ${error?.description ?: "unknown"}"
                     }
                 }
             }

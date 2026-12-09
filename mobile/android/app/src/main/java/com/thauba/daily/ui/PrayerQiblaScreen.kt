@@ -113,7 +113,7 @@ fun PrayerQiblaScreen(store: KhatamStore) {
         LocationManagerCompat.getCurrentLocation(
             lm,
             activeProvider,
-            null,
+            null as android.os.CancellationSignal?,
             ContextCompat.getMainExecutor(context),
         ) { loc ->
             if (loc == null) {
