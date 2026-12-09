@@ -108,7 +108,7 @@ public final class AyahIdentifyManager: NSObject, ObservableObject {
     }
 
     private func invokeBridgeStart() {
-        let js = "window.tilawaBridge.start({ wasmPaths: 'https://tilawa.dev/v2/runtime/ort/' });"
+        let js = "window.tilawaBridge && window.tilawaBridge.start({});"
         webView?.evaluateJavaScript(js, completionHandler: nil)
     }
 

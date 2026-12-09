@@ -8,7 +8,10 @@ import android.media.MediaRecorder
 import android.os.Handler
 import android.os.Looper
 import android.util.Base64
+import android.webkit.ConsoleMessage
 import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -66,14 +69,14 @@ class AyahIdentifyEngine(
     private var recording = false
 
     @SuppressLint("SetJavaScriptEnabled")
-    private fun ensureWebView() {
-        if (webView != null) return
+    fun getOrCreateWebView(hostContext: Context = context): WebView {
+        webView?.let { return it }
 
         val assetLoader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(context))
             .build()
 
-        val wv = WebView(context.applicationContext)
+        val wv = WebView(hostContext)
         wv.settings.javaScriptEnabled = true
         wv.settings.domStorageEnabled = true
         wv.settings.databaseEnabled = true
@@ -86,6 +89,20 @@ class AyahIdentifyEngine(
             }
         }, "AndroidTilawa")
 
+        wv.webChromeClient = object : WebChromeClient() {
+            override fun onConsoleMessage(consoleMessage: ConsoleMessage): Boolean {
+                if (consoleMessage.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
+                    val msg = consoleMessage.message()
+                    mainHandler.post {
+                        if (status == IdentifyStatus.LOADING && errorMessage == null) {
+                            errorMessage = msg
+                        }
+                    }
+                }
+                return true
+            }
+        }
+
         wv.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(
                 view: WebView,
@@ -93,10 +110,24 @@ class AyahIdentifyEngine(
             ): WebResourceResponse? {
                 return assetLoader.shouldInterceptRequest(request.url)
             }
+
+            override fun onReceivedError(
+                view: WebView,
+                request: WebResourceRequest,
+                error: WebResourceError,
+            ) {
+                if (request.isForMainFrame) {
+                    mainHandler.post {
+                        status = IdentifyStatus.ERROR
+                        errorMessage = "Bridge load error: ${error.description}"
+                    }
+                }
+            }
         }
 
         wv.loadUrl("https://appassets.androidplatform.net/assets/tilawa-bridge/index.html")
         webView = wv
+        return wv
     }
 
     fun startListening() {
@@ -108,7 +139,7 @@ class AyahIdentifyEngine(
         status = IdentifyStatus.LOADING
 
         mainHandler.post {
-            ensureWebView()
+            getOrCreateWebView()
             if (booted) {
                 invokeBridgeStart()
             } else {
@@ -142,11 +173,8 @@ class AyahIdentifyEngine(
     }
 
     private fun invokeBridgeStart() {
-        val opts = JSONObject().apply {
-            // Use local bundled ref-v3/ort if present in public/, else @tilawa/core CDN + IndexedDB cache
-            put("wasmPaths", "https://tilawa.dev/v2/runtime/ort/")
-        }
-        webView?.evaluateJavascript("window.tilawaBridge.start($opts);", null)
+        // Let @tilawa/core resolve its versioned ORT runtime (runtime/ort/<ortVersion>/) automatically
+        webView?.evaluateJavascript("window.tilawaBridge && window.tilawaBridge.start({});", null)
     }
 
     private fun handleBridgeMessage(raw: String) {

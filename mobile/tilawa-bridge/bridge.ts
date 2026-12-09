@@ -137,6 +137,8 @@ async function start(options?: { wasmPaths?: string; referenceUrl?: string }) {
       const localRef = options?.referenceUrl ? await tryLocalReference(options.referenceUrl) : undefined
       tilawaInstance = await createTilawa({
         tier: 'auto',
+        providers: ['wasm'],
+        threads: 1,
         ...(options?.wasmPaths ? { wasmPaths: options.wasmPaths } : {}),
         ...(localRef ? { reference: localRef } : {}),
         storage: createIndexedDbStorage(),

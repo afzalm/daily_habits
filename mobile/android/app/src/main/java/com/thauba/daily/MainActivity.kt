@@ -7,6 +7,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -72,6 +76,11 @@ class MainActivity : ComponentActivity() {
                     }
                 ) { padding ->
                     Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+                        // Keep headless Tilawa WebView attached to Activity window so JS/WASM timers run reliably
+                        AndroidView(
+                            factory = { ctx -> identifyEngine.getOrCreateWebView(ctx) },
+                            modifier = Modifier.size(1.dp).alpha(0f),
+                        )
                         when (tab) {
                             0 -> TodayScreen(
                                 store = store,
