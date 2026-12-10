@@ -7,6 +7,23 @@ import { useDhikrAudio } from '~/composables/useDhikrAudio'
 import { useAnalytics } from '~/composables/useAnalytics'
 import { KHATAM_DUA } from '~/data/adhkar'
 
+const config = useRuntimeConfig()
+const canonicalUrl = `${String(config.public.siteUrl || 'https://daily.thauba.com').replace(/\/$/, '')}/`
+
+useSeoMeta({
+  title: 'Quran Daily — Daily Quran Khatam, Prayer Rhythm & Adhkar',
+  description:
+    'Calm, offline-first Quran Khatam and daily Wird companion with prayer-anchored pacing, Hijri calendar context, and morning, evening, and after-prayer Adhkar.',
+  ogTitle: 'Quran Daily — Daily Quran Khatam, Prayer Rhythm & Adhkar',
+  ogDescription:
+    'Calm, offline-first Quran Khatam and daily Wird companion with prayer-anchored pacing, Hijri calendar context, and daily Adhkar.',
+  ogUrl: canonicalUrl,
+})
+
+useHead({
+  link: [{ rel: 'canonical', href: canonicalUrl }],
+})
+
 const {
   plan,
   justCompletedKhatam,

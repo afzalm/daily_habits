@@ -102,6 +102,11 @@ export default defineNuxtConfig({
   alias: {
     '~/': fileURLToPath(new URL('./app/', import.meta.url)),
   },
+  runtimeConfig: {
+    public: {
+      siteUrl,
+    },
+  },
   app: {
     baseURL,
     head: {
@@ -165,7 +170,6 @@ export default defineNuxtConfig({
         },
       ],
       link: [
-        { rel: 'canonical', href: `${siteUrl}/` },
         { rel: 'icon', href: `${baseURL}icon.svg`, type: 'image/svg+xml' },
         { rel: 'icon', href: `${baseURL}icon-192.png`, type: 'image/png', sizes: '192x192' },
         { rel: 'apple-touch-icon', href: `${baseURL}apple-touch-icon.png` },
@@ -187,11 +191,7 @@ export default defineNuxtConfig({
           innerHTML: JSON.stringify(structuredData),
         },
         {
-          src: `https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`,
-          async: true,
-        },
-        {
-          innerHTML: `window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag('js', new Date());\ngtag('config', '${gaMeasurementId}');`,
+          innerHTML: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;if(!/^(localhost|127\\.0\\.0\\.1|0\\.0\\.0\\.0|\\[::1\\])$/.test(location.hostname)&&!location.hostname.endsWith('.local')){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}';document.head.appendChild(s);gtag('js',new Date());gtag('config','${gaMeasurementId}');}`,
         },
         {
           innerHTML: `window.__pwaPrompt = null;\nwindow.addEventListener('beforeinstallprompt', function(e) { e.preventDefault(); window.__pwaPrompt = e; });`,

@@ -5,6 +5,23 @@ import { usePrayerAndHijri, CITY_PRESETS } from '~/composables/usePrayerAndHijri
 import { useAnalytics } from '~/composables/useAnalytics'
 import type { CalculationMethodKey } from '~/types/khatam'
 
+const config = useRuntimeConfig()
+const canonicalUrl = `${String(config.public.siteUrl || 'https://daily.thauba.com').replace(/\/$/, '')}/prayer`
+
+useSeoMeta({
+  title: 'Prayer Times & Hijri Calendar — Quran Daily',
+  description:
+    'Daily Salah prayer times, Hijri date, and upcoming Sunnah fasting days anchored to your Quran reading schedule.',
+  ogTitle: 'Prayer Times & Hijri Calendar — Quran Daily',
+  ogDescription:
+    'Daily Salah prayer times, Hijri date, and upcoming Sunnah fasting days anchored to your Quran reading schedule.',
+  ogUrl: canonicalUrl,
+})
+
+useHead({
+  link: [{ rel: 'canonical', href: canonicalUrl }],
+})
+
 const { plan, updatePlan } = useKhatamStore()
 const {
   settings,

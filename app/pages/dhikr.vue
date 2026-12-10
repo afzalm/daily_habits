@@ -10,6 +10,22 @@ import type { DhikrCategory } from '~/types/khatam'
 
 const route = useRoute()
 const router = useRouter()
+const config = useRuntimeConfig()
+const canonicalUrl = `${String(config.public.siteUrl || 'https://daily.thauba.com').replace(/\/$/, '')}/dhikr`
+
+useSeoMeta({
+  title: 'Morning, Evening & After-Prayer Adhkar — Quran Daily',
+  description:
+    'Authentic morning (Sabah), evening (Masa), after-prayer Adhkar, and Khatam al-Quran Dua with Arabic text, transliteration, and audio.',
+  ogTitle: 'Morning, Evening & After-Prayer Adhkar — Quran Daily',
+  ogDescription:
+    'Authentic morning, evening, and after-prayer Adhkar with Arabic text, transliteration, and audio.',
+  ogUrl: canonicalUrl,
+})
+
+useHead({
+  link: [{ rel: 'canonical', href: canonicalUrl }],
+})
 
 useSeoMeta({
   title: 'Daily Adhkār & Hisn al-Muslim Audio — Quran Daily',

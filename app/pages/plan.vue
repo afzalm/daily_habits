@@ -3,6 +3,23 @@ import { ref } from 'vue'
 import { useKhatamStore, PACE_PRESETS, TOTAL_MUSHAF_PAGES } from '~/composables/useKhatamStore'
 import { useAnalytics } from '~/composables/useAnalytics'
 
+const config = useRuntimeConfig()
+const canonicalUrl = `${String(config.public.siteUrl || 'https://daily.thauba.com').replace(/\/$/, '')}/plan`
+
+useSeoMeta({
+  title: 'Khatam Pace & Schedule Planner — Quran Daily',
+  description:
+    'Customize your Quran Khatam reading pace, daily page target, prayer-slot rhythm, and bookmark progress.',
+  ogTitle: 'Khatam Pace & Schedule Planner — Quran Daily',
+  ogDescription:
+    'Customize your Quran Khatam reading pace, daily page target, prayer-slot rhythm, and bookmark progress.',
+  ogUrl: canonicalUrl,
+})
+
+useHead({
+  link: [{ rel: 'canonical', href: canonicalUrl }],
+})
+
 const {
   plan,
   khatamLog,
