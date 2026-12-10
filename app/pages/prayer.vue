@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { useKhatamStore } from '~/composables/useKhatamStore'
 import { usePrayerAndHijri, CITY_PRESETS } from '~/composables/usePrayerAndHijri'
 import { useAnalytics } from '~/composables/useAnalytics'
@@ -18,6 +19,7 @@ const {
   updateSettings,
 } = usePrayerAndHijri()
 const { trackEvent } = useAnalytics()
+const showSettings = ref(false)
 
 useSeoMeta({
   title: 'Prayer Times, Hijri Calendar & Sunnah Fasting — Quran Daily',
@@ -76,7 +78,33 @@ const CALC_METHODS: Array<{ key: CalculationMethodKey; label: string }> = [
             {{ settings.cityName }}: Next is {{ nextPrayer.label }} at {{ nextPrayer.formattedTime }} ({{ nextPrayer.countdown }})
           </p>
         </div>
-        <span class="badge">{{ hijri.formatted }}</span>
+        <div class="row" style="gap: var(--space-xs);">
+          <span class="badge">{{ hijri.formatted }}</span>
+          <button
+            type="button"
+            class="btn btn-sm"
+            :class="{ 'btn-mint': showSettings }"
+            :aria-expanded="showSettings"
+            aria-controls="prayer-settings-panel"
+            @click="showSettings = !showSettings"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="15"
+              height="15"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+            <span>{{ showSettings ? 'Close' : 'Settings' }}</span>
+          </button>
+        </div>
       </div>
 
       <div class="prayer-grid">
@@ -95,11 +123,11 @@ const CALC_METHODS: Array<{ key: CalculationMethodKey; label: string }> = [
       </div>
     </section>
 
-    <!-- Offline Prayer Time Location & Calculation Settings -->
-    <section class="card stack">
+    <!-- Collapsible Prayer Time Location & Calculation Settings -->
+    <section v-if="showSettings" id="prayer-settings-panel" class="card stack">
       <div class="row-between">
         <div>
-          <h2>Prayer Times Location</h2>
+          <h2>Prayer Settings</h2>
           <p class="muted">
             Saved: <strong>{{ settings.cityName }}</strong> ({{ settings.latitude }}, {{ settings.longitude }}). Calculated offline with zero API calls.
           </p>
