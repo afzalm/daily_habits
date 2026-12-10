@@ -19,6 +19,22 @@ import type {
 
 const route = useRoute()
 const router = useRouter()
+const config = useRuntimeConfig()
+const canonicalUrl = `${String(config.public.siteUrl || 'https://daily.thauba.com').replace(/\/$/, '')}/read`
+
+useSeoMeta({
+  title: 'Read Quran Mushaf — Quran Daily',
+  description:
+    'Read your daily Quran Khatam portion in a clean offline-first Mushaf reader with Qari audio recitation and voice-follow tracking.',
+  ogTitle: 'Read Quran Mushaf — Quran Daily',
+  ogDescription:
+    'Read your daily Quran Khatam portion in a clean offline-first Mushaf reader with Qari audio recitation and voice-follow tracking.',
+  ogUrl: canonicalUrl,
+})
+
+useHead({
+  link: [{ rel: 'canonical', href: canonicalUrl }],
+})
 
 const {
   plan,
