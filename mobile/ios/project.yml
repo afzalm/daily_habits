@@ -1,0 +1,38 @@
+name: QuranDaily
+options:
+  bundleIdPrefix: com.thauba
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  KhatamWirdCore:
+    path: .
+targets:
+  QuranDaily:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: App
+      - path: ../../public/data/quran
+        type: folder
+        buildPhase: resources
+      - path: ../../public/audio/dhikr
+        type: folder
+        buildPhase: resources
+      - path: ../../public/fonts
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - package: KhatamWirdCore
+        product: KhatamWirdCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.thauba.daily
+        SWIFT_VERSION: "5.9"
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Quran Daily
+        UILaunchScreen: {}
+        NSMicrophoneUsageDescription: Used for Ayah Identify / Voice Search to recognize Quran recitation.
+        NSLocationWhenInUseUsageDescription: Used to calculate local Prayer Times and Qibla direction.
