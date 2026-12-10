@@ -16,39 +16,123 @@ export interface FastingReminder {
   hijriLabel: string
 }
 
+const HIJRI_MONTH_NAMES = [
+  'Muharram',
+  'Safar',
+  'Rabiʿ al-Awwal',
+  'Rabiʿ al-Thani',
+  'Jumada al-Ula',
+  'Jumada al-Akhirah',
+  'Rajab',
+  'Shaʿban',
+  'Ramadan',
+  'Shawwal',
+  'Dhul-Qaʿdah',
+  'Dhul-Hijjah',
+] as const
+
+const HIJRI_LOCALES = [
+  'en-u-ca-islamic-umalqura',
+  'en-u-ca-islamic-civil',
+  'en-u-ca-islamic-tbla',
+  'en-u-ca-islamic',
+] as const
+
+/**
+ * Pure-JS Gregorian → Islamic (tabular/civil) conversion fallback
+ * for browsers whose Intl/ICU omits Islamic calendars and silently falls back to Gregorian.
+ */
+function gregorianToHijriFallback(date: Date): { day: number; month: number; year: number } {
+  const gYear = date.getFullYear()
+  const gMonth = date.getMonth() + 1
+  const gDay = date.getDate()
+
+  // Gregorian date to Julian Day Number
+  const a = Math.floor((14 - gMonth) / 12)
+  const y = gYear + 4800 - a
+  const m = gMonth + 12 * a - 3
+  const jd =
+    gDay +
+    Math.floor((153 * m + 2) / 5) +
+    365 * y +
+    Math.floor(y / 4) -
+    Math.floor(y / 100) +
+    Math.floor(y / 400) -
+    32045
+
+  // Julian Day Number to Islamic tabular calendar
+  let l = jd - 1948440 + 10632
+  const n = Math.floor((l - 1) / 10631)
+  l = l - 10631 * n + 354
+  const j =
+    Math.floor((10985 - l) / 5316) * Math.floor((50 * l) / 17719) +
+    Math.floor(l / 5670) * Math.floor((43 * l) / 15238)
+  l =
+    l -
+    Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) -
+    Math.floor(j / 16) * Math.floor((15238 * j) / 43) +
+    29
+  const month = Math.floor((24 * l) / 709)
+  const day = l - Math.floor((709 * month) / 24)
+  const year = 30 * n + j - 30
+
+  return {
+    day: Math.min(30, Math.max(1, day)),
+    month: Math.min(12, Math.max(1, month)),
+    year,
+  }
+}
+
 export function getHijriParts(date: Date): HijriParts {
-  try {
-    const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    }).formatToParts(date)
-    const dayStr = parts.find((p) => p.type === 'day')?.value || '1'
-    const monthName = parts.find((p) => p.type === 'month')?.value || ''
-    const yearStr = parts.find((p) => p.type === 'year')?.value || ''
+  for (const locale of HIJRI_LOCALES) {
+    try {
+      const fmt = new Intl.DateTimeFormat(locale, {
+        day: 'numeric',
+        month: 'numeric',
+        year: 'numeric',
+      })
+      const resolvedCal = fmt.resolvedOptions().calendar || ''
+      if (!resolvedCal.startsWith('islamic')) continue
 
-    const numParts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
-      month: 'numeric',
-    }).formatToParts(date)
-    const monthNum = Number.parseInt(numParts.find((p) => p.type === 'month')?.value || '1', 10) || 1
-    const day = Number.parseInt(dayStr, 10) || 1
-    const year = Number.parseInt(yearStr, 10) || 1447
+      const parts = fmt.formatToParts(date)
+      const day = Number.parseInt(parts.find((p) => p.type === 'day')?.value || '', 10)
+      const month = Number.parseInt(parts.find((p) => p.type === 'month')?.value || '', 10)
+      const year = Number.parseInt(parts.find((p) => p.type === 'year')?.value || '', 10)
 
-    return {
-      day,
-      month: monthNum,
-      year,
-      monthName,
-      formatted: `${day} ${monthName} ${year} AH`,
+      // Guard against engines that silently return Gregorian years (e.g. 2026)
+      if (
+        Number.isFinite(day) &&
+        Number.isFinite(month) &&
+        Number.isFinite(year) &&
+        day >= 1 &&
+        day <= 30 &&
+        month >= 1 &&
+        month <= 12 &&
+        year >= 1300 &&
+        year < 1700
+      ) {
+        const monthName = HIJRI_MONTH_NAMES[month - 1] || 'Muharram'
+        return {
+          day,
+          month,
+          year,
+          monthName,
+          formatted: `${day} ${monthName} ${year} AH`,
+        }
+      }
+    } catch {
+      // Try next Islamic calendar locale
     }
-  } catch {
-    return {
-      day: 1,
-      month: 1,
-      year: 1447,
-      monthName: 'Muharram',
-      formatted: date.toLocaleDateString(),
-    }
+  }
+
+  const fallback = gregorianToHijriFallback(date)
+  const monthName = HIJRI_MONTH_NAMES[fallback.month - 1] || 'Muharram'
+  return {
+    day: fallback.day,
+    month: fallback.month,
+    year: fallback.year,
+    monthName,
+    formatted: `${fallback.day} ${monthName} ${fallback.year} AH`,
   }
 }
 
