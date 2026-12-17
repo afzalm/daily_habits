@@ -169,7 +169,7 @@ function onRecordKhatam() {
 
       <div class="row">
         <NuxtLink
-          :to="`/read?page=${todaySliceStart}&count=${Math.max(1, todaySliceEnd - todaySliceStart + 1)}`"
+          :to="`/read?page=${todaySliceStart}&count=1&portion=${todaySliceStart}-${todaySliceEnd}`"
           class="btn"
         >
           Open Today’s Portion

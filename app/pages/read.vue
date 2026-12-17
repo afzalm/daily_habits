@@ -117,6 +117,7 @@ function toArabicDigits(n: number): string {
 
 const startPage = ref(1)
 const pageCount = ref(1)
+const portionRange = ref<{ start: number; end: number } | null>(null)
 const pageGroups = ref<MushafPageGroup[]>([])
 const completionNotice = ref<string | null>(null)
 const activeDrawer = ref<'none' | 'jump' | 'style' | 'audio'>('none')
@@ -187,6 +188,14 @@ const searchResults = computed<QuickJumpItem[]>(() => {
 
 const endPage = computed(() => Math.min(TOTAL_MUSHAF_PAGES, startPage.value + pageCount.value - 1))
 const rangeInfo = computed(() => describeRange(startPage.value, endPage.value))
+const portionProgress = computed(() => {
+  const active = portionRange.value
+  if (!active || active.end <= active.start) return null
+  if (startPage.value < active.start || startPage.value > active.end) return null
+  const total = active.end - active.start + 1
+  const current = startPage.value - active.start + 1
+  return { current, total }
+})
 const allVerses = computed<CompactVerse[]>(() => pageGroups.value.flatMap((g) => g.verses))
 const activeHighlightKey = computed(() =>
   plan.value.readingMode === 'listen'
@@ -255,6 +264,21 @@ function syncFromRoute() {
     // Default to a single printed Mushaf page at a time so it feels like turning real pages
     pageCount.value = 1
   }
+
+  const qPortion = String(route.query.portion || '')
+  const match = qPortion.match(/^(\d+)-(\d+)$/)
+  if (match) {
+    const pStart = Math.min(TOTAL_MUSHAF_PAGES, Math.max(1, Number(match[1])))
+    const pEnd = Math.min(TOTAL_MUSHAF_PAGES, Math.max(pStart, Number(match[2])))
+    portionRange.value = { start: pStart, end: pEnd }
+  } else if (
+    !portionRange.value &&
+    todaySliceEnd.value > todaySliceStart.value &&
+    startPage.value >= todaySliceStart.value &&
+    startPage.value <= todaySliceEnd.value
+  ) {
+    portionRange.value = { start: todaySliceStart.value, end: todaySliceEnd.value }
+  }
 }
 
 onMounted(async () => {
@@ -269,7 +293,7 @@ onMounted(async () => {
 })
 
 watch(
-  () => [route.query.page, route.query.count],
+  () => [route.query.page, route.query.count, route.query.portion],
   async () => {
     syncFromRoute()
     await loadCurrentSlice()
@@ -279,7 +303,13 @@ watch(
 function goToPage(page: number, count = pageCount.value) {
   const safe = Math.min(TOTAL_MUSHAF_PAGES, Math.max(1, page))
   completionNotice.value = null
-  router.replace({ query: { page: String(safe), count: String(count) } })
+  const query: Record<string, string> = { page: String(safe), count: String(count) }
+  if (portionRange.value && safe >= portionRange.value.start && safe <= portionRange.value.end) {
+    query.portion = `${portionRange.value.start}-${portionRange.value.end}`
+  } else {
+    portionRange.value = null
+  }
+  router.replace({ query })
 }
 
 function onSelectSurah(e: Event) {
@@ -396,6 +426,9 @@ function markPortionAndContinue() {
         <div class="row" style="gap: var(--space-xs);">
           <span class="badge badge-accent">{{ rangeInfo.juzLabel }}</span>
           <span class="badge num">{{ rangeInfo.pagesLabel }}</span>
+          <span v-if="portionProgress" class="badge badge-ok num">
+            Portion {{ portionProgress.current }}/{{ portionProgress.total }}
+          </span>
         </div>
 
         <div class="row" style="gap: var(--space-2xs);">
@@ -790,13 +823,13 @@ function markPortionAndContinue() {
         <button
           type="button"
           class="btn btn-sm"
-          :disabled="endPage >= TOTAL_MUSHAF_PAGES"
-          @click="goToPage(Math.min(TOTAL_MUSHAF_PAGES, endPage + 1), pageCount)"
+          :disabled="startPage <= 1"
+          @click="goToPage(Math.max(1, startPage - pageCount), pageCount)"
         >
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="m15 18-6-6 6-6" />
           </svg>
-          <span>Next Page</span>
+          <span>Previous</span>
         </button>
 
         <button type="button" class="btn btn-primary btn-sm" @click="markPortionAndContinue">
@@ -806,10 +839,10 @@ function markPortionAndContinue() {
         <button
           type="button"
           class="btn btn-sm"
-          :disabled="startPage <= 1"
-          @click="goToPage(Math.max(1, startPage - pageCount), pageCount)"
+          :disabled="endPage >= TOTAL_MUSHAF_PAGES"
+          @click="goToPage(Math.min(TOTAL_MUSHAF_PAGES, endPage + 1), pageCount)"
         >
-          <span>Previous</span>
+          <span>Next Page</span>
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="m9 18 6-6-6-6" />
           </svg>
