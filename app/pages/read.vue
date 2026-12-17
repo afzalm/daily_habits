@@ -7,7 +7,9 @@ import { useQariAudio, RECITERS } from '~/composables/useQariAudio'
 import { useDhikrAudio } from '~/composables/useDhikrAudio'
 import { useVoiceFollow } from '~/composables/useVoiceFollow'
 import { useAnalytics } from '~/composables/useAnalytics'
+import { useAppLocale } from '~/composables/useAppLocale'
 import { KHATAM_DUA } from '~/data/adhkar'
+import { KHATAM_DUA_ML } from '~/data/adhkar.ml'
 import type {
   CompactVerse,
   CompactWordTuple,
@@ -20,20 +22,24 @@ import type {
 const route = useRoute()
 const router = useRouter()
 const config = useRuntimeConfig()
-const canonicalUrl = `${String(config.public.siteUrl || 'https://daily.thauba.com').replace(/\/$/, '')}/read`
+const { isMl, t, localePath, canonicalFor } = useAppLocale()
+const seoUrls = computed(() => canonicalFor('/read', String(config.public.siteUrl || 'https://daily.thauba.com')))
 
 useSeoMeta({
-  title: 'Read Offline Mushaf — Quran Daily (Uthmani & IndoPak)',
-  description:
-    'Read the full 604-page Quran offline in Uthmani (Madani Hafs) or IndoPak (Nastaleeq) script with Qari recitation audio and calm paper themes.',
-  ogTitle: 'Read Offline Mushaf — Quran Daily',
-  ogDescription:
-    'Full 604-page offline Quran Mushaf in Uthmani & IndoPak scripts with Qari audio and daily Khatam progress tracking.',
-  ogUrl: canonicalUrl,
+  title: () => t.value.seo.readTitle,
+  description: () => t.value.seo.readDesc,
+  ogTitle: () => t.value.seo.readTitle,
+  ogDescription: () => t.value.seo.readDesc,
+  ogUrl: () => seoUrls.value.canonical,
 })
 
 useHead({
-  link: [{ rel: 'canonical', href: canonicalUrl }],
+  link: () => [
+    { rel: 'canonical', href: seoUrls.value.canonical },
+    { rel: 'alternate', hreflang: 'en', href: seoUrls.value.enUrl },
+    { rel: 'alternate', hreflang: 'ml', href: seoUrls.value.mlUrl },
+    { rel: 'alternate', hreflang: 'x-default', href: seoUrls.value.enUrl },
+  ],
 })
 
 const {
@@ -95,20 +101,8 @@ interface SelectedWordState {
   transliteration: string
 }
 
-const MUSHAF_STYLES: Array<{ id: MushafStyle; label: string }> = [
-  { id: 'madani', label: 'Madani Paper' },
-  { id: 'parchment', label: 'Classic Parchment' },
-  { id: 'indopak', label: 'IndoPak Framed' },
-  { id: 'night', label: 'Night Sanctuary' },
-]
-
-const MUSHAF_FONTS: Array<{ id: MushafFont; label: string }> = [
-  { id: 'scheherazade', label: 'Scheherazade New (Default)' },
-  { id: 'uthmani', label: 'KFGQPC Uthmanic Hafs (Madani)' },
-  { id: 'indopak', label: 'IndoPak Nastaleeq (15-Line)' },
-  { id: 'amiri-quran', label: 'Amiri Quran' },
-  { id: 'noto-naskh', label: 'Noto Naskh Arabic' },
-]
+const MUSHAF_STYLE_IDS: MushafStyle[] = ['madani', 'parchment', 'indopak', 'night']
+const MUSHAF_FONT_IDS: MushafFont[] = ['scheherazade', 'uthmani', 'indopak', 'amiri-quran', 'noto-naskh']
 
 const ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩']
 function toArabicDigits(n: number): string {
@@ -188,6 +182,11 @@ const searchResults = computed<QuickJumpItem[]>(() => {
 
 const endPage = computed(() => Math.min(TOTAL_MUSHAF_PAGES, startPage.value + pageCount.value - 1))
 const rangeInfo = computed(() => describeRange(startPage.value, endPage.value))
+const localizedJuzLabel = computed(() => {
+  const m = rangeInfo.value.juzLabel.match(/\d+/)
+  return m ? t.value.read.juzLabel(Number(m[0])) : rangeInfo.value.juzLabel
+})
+const localizedPagesLabel = computed(() => t.value.read.pagesRangeLabel(startPage.value, endPage.value))
 const portionProgress = computed(() => {
   const active = portionRange.value
   if (!active || active.end <= active.start) return null
@@ -372,7 +371,7 @@ function onWordTap(verse: CompactVerse, wordIndex: number, tuple: CompactWordTup
     position,
     uthmani: tuple[0],
     indopak: tuple[1] || tuple[0],
-    meaning: tuple[2] || 'Meaning unavailable',
+    meaning: tuple[2] || t.value.read.meaningUnavailable,
     transliteration: tuple[3] || '',
   }
   trackEvent('mushaf_word_tapped', { verse: verse.k, position })
@@ -408,26 +407,26 @@ function markPortionAndContinue() {
   }
   markPagesComplete(count)
   trackEvent('khatam_portion_marked', { pages: count, page: startPage.value, source: 'reader' })
-  completionNotice.value = `Marked ${rangeInfo.value.pagesLabel} complete.`
+  completionNotice.value = t.value.read.markedComplete(localizedPagesLabel.value)
   if (endPage.value < TOTAL_MUSHAF_PAGES) {
     goToPage(endPage.value + 1, pageCount.value)
   } else {
-    router.push('/')
+    router.push(localePath('/'))
   }
 }
 </script>
 
 <template>
   <div class="stack">
-    <h1 class="visually-hidden">Read Quran Mushaf</h1>
+    <h1 class="visually-hidden">{{ t.read.srHeading }}</h1>
     <!-- Whisper-Quiet Compact Mushaf Control Strip -->
     <div class="mushaf-toolbar">
       <div class="mushaf-strip">
         <div class="row" style="gap: var(--space-xs);">
-          <span class="badge badge-accent">{{ rangeInfo.juzLabel }}</span>
-          <span class="badge num">{{ rangeInfo.pagesLabel }}</span>
+          <span class="badge badge-accent">{{ localizedJuzLabel }}</span>
+          <span class="badge num">{{ localizedPagesLabel }}</span>
           <span v-if="portionProgress" class="badge badge-ok num">
-            Portion {{ portionProgress.current }}/{{ portionProgress.total }}
+            {{ t.read.portionBadge(portionProgress.current, portionProgress.total) }}
           </span>
         </div>
 
@@ -439,7 +438,7 @@ function markPortionAndContinue() {
             :aria-expanded="activeDrawer === 'jump'"
             @click="toggleDrawer('jump')"
           >
-            Index
+            {{ t.read.indexBtn }}
           </button>
           <button
             type="button"
@@ -448,7 +447,7 @@ function markPortionAndContinue() {
             :aria-expanded="activeDrawer === 'audio'"
             @click="toggleDrawer('audio')"
           >
-            Audio
+            {{ t.read.audioBtn }}
           </button>
           <button
             type="button"
@@ -457,12 +456,12 @@ function markPortionAndContinue() {
             :aria-expanded="activeDrawer === 'style'"
             @click="toggleDrawer('style')"
           >
-            Style
+            {{ t.read.styleBtn }}
           </button>
-          <button type="button" class="btn btn-sm" aria-label="Decrease Arabic font size" @click="adjustFont(-0.15)">
+          <button type="button" class="btn btn-sm" :aria-label="t.read.decreaseFontAria" @click="adjustFont(-0.15)">
             A-
           </button>
-          <button type="button" class="btn btn-sm" aria-label="Increase Arabic font size" @click="adjustFont(0.15)">
+          <button type="button" class="btn btn-sm" :aria-label="t.read.increaseFontAria" @click="adjustFont(0.15)">
             A+
           </button>
         </div>
@@ -470,13 +469,13 @@ function markPortionAndContinue() {
 
       <!-- Expandable Drawer: Search, Surah & Juz Index -->
       <section v-if="activeDrawer === 'jump'" class="card-muted stack">
-        <label class="visually-hidden" for="mushaf-search">Search Surah, page, or Duʿāʾ Khatm al-Qurʾān</label>
+        <label class="visually-hidden" for="mushaf-search">{{ t.read.searchLabel }}</label>
         <input
           id="mushaf-search"
           v-model="searchQuery"
           type="search"
           class="input"
-          placeholder="Search Surah, page number, or Duʿāʾ Khatm al-Qurʾān…"
+          :placeholder="t.read.searchPlaceholder"
         />
         <div v-if="searchResults.length" class="row">
           <button
@@ -492,38 +491,38 @@ function markPortionAndContinue() {
         </div>
 
         <div class="row">
-          <label class="visually-hidden" for="jump-surah">Jump to Surah</label>
+          <label class="visually-hidden" for="jump-surah">{{ t.read.jumpSurah }}</label>
           <select id="jump-surah" class="select" @change="onSelectSurah">
-            <option value="">Jump to Surah</option>
+            <option value="">{{ t.read.jumpSurah }}</option>
             <option v-for="c in chapters" :key="c.id" :value="c.id">
               {{ c.id }}. {{ c.nameSimple }}
             </option>
           </select>
 
-          <label class="visually-hidden" for="jump-juz">Jump to Juz</label>
+          <label class="visually-hidden" for="jump-juz">{{ t.read.jumpJuz }}</label>
           <select id="jump-juz" class="select" @change="onSelectJuz">
-            <option value="">Jump to Juz</option>
-            <option v-for="n in 30" :key="n" :value="n">Juz {{ n }}</option>
+            <option value="">{{ t.read.jumpJuz }}</option>
+            <option v-for="n in 30" :key="n" :value="n">{{ t.read.juzOption(n) }}</option>
           </select>
 
-          <label class="visually-hidden" for="slice-size">Pages per view</label>
+          <label class="visually-hidden" for="slice-size">{{ t.read.pagesPerView }}</label>
           <select
             id="slice-size"
             class="select"
             :value="pageCount"
             @change="goToPage(startPage, Number(($event.target as HTMLSelectElement).value))"
           >
-            <option :value="1">1 page (Book view)</option>
-            <option :value="2">2 pages</option>
-            <option :value="4">4 pages</option>
-            <option :value="5">5 pages</option>
+            <option :value="1">{{ t.read.bookView1 }}</option>
+            <option :value="2">{{ t.read.nPagesOption(2) }}</option>
+            <option :value="4">{{ t.read.nPagesOption(4) }}</option>
+            <option :value="5">{{ t.read.nPagesOption(5) }}</option>
           </select>
         </div>
       </section>
 
       <!-- Expandable Drawer: Audio & Voice Follow -->
       <section v-if="activeDrawer === 'audio'" class="card-muted stack">
-        <div class="segmented" role="tablist" aria-label="Reading mode">
+        <div class="segmented" role="tablist" :aria-label="t.read.readingModeAria">
           <button
             type="button"
             role="tab"
@@ -532,7 +531,7 @@ function markPortionAndContinue() {
             :aria-selected="plan.readingMode === 'calm'"
             @click="setMode('calm')"
           >
-            Calm Read
+            {{ t.read.calmRead }}
           </button>
           <button
             type="button"
@@ -542,7 +541,7 @@ function markPortionAndContinue() {
             :aria-selected="plan.readingMode === 'listen'"
             @click="setMode('listen')"
           >
-            Listen Along
+            {{ t.read.listenAlong }}
           </button>
           <button
             type="button"
@@ -552,17 +551,17 @@ function markPortionAndContinue() {
             :aria-selected="plan.readingMode === 'voice'"
             @click="setMode('voice')"
           >
-            Voice Follow
+            {{ t.read.voiceFollow }}
           </button>
         </div>
 
         <div v-if="plan.readingMode === 'listen'" class="row-between">
           <div class="row">
             <button type="button" class="btn btn-primary btn-sm" @click="toggleListen(0)">
-              {{ isPlaying ? 'Stop Audio' : 'Play Page' }}
+              {{ isPlaying ? t.read.stopAudio : t.read.playPage }}
             </button>
             <select
-              aria-label="Select Qari"
+              :aria-label="t.read.selectQariAria"
               class="select"
               :value="plan.reciterId"
               @change="updatePlan({ reciterId: ($event.target as HTMLSelectElement).value })"
@@ -572,7 +571,7 @@ function markPortionAndContinue() {
               </option>
             </select>
             <select
-              aria-label="Playback speed"
+              :aria-label="t.read.playbackSpeedAria"
               class="select"
               :value="playbackRate"
               @change="playbackRate = Number(($event.target as HTMLSelectElement).value)"
@@ -583,19 +582,19 @@ function markPortionAndContinue() {
             </select>
           </div>
           <span class="muted">
-            {{ audioError || (currentVerseKey ? `Reciting ${currentVerseKey}` : 'Tap any ayah number to play from there.') }}
+            {{ audioError || (currentVerseKey ? t.read.recitingAyah(currentVerseKey) : t.read.tapAyahHint) }}
           </span>
         </div>
 
         <div v-else-if="plan.readingMode === 'voice'" class="row">
           <button type="button" class="btn btn-primary btn-sm" @click="toggleVoice">
-            {{ isListening ? 'Pause Voice Follow' : 'Start Voice Follow' }}
+            {{ isListening ? t.read.pauseVoice : t.read.startVoice }}
           </button>
           <span class="muted">{{ micError || voiceStatus }}</span>
         </div>
 
         <p v-else class="muted" style="font-size: var(--text-xs);">
-          Tap any Arabic word on the page to hear its pronunciation and meaning, or tap an ayah medallion to listen.
+          {{ t.read.calmHint }}
         </p>
       </section>
 
@@ -603,7 +602,7 @@ function markPortionAndContinue() {
       <section v-if="activeDrawer === 'style'" class="card-muted stack">
         <div class="row-between">
           <div class="field-group">
-            <span class="field-label">Script</span>
+            <span class="field-label">{{ t.read.scriptLabel }}</span>
             <div class="segmented">
               <button
                 type="button"
@@ -611,7 +610,7 @@ function markPortionAndContinue() {
                 :class="{ 'seg-btn--active': plan.script === 'uthmani' }"
                 @click="setScript('uthmani')"
               >
-                Uthmani (Madani)
+                {{ t.read.uthmaniMadani }}
               </button>
               <button
                 type="button"
@@ -619,38 +618,38 @@ function markPortionAndContinue() {
                 :class="{ 'seg-btn--active': plan.script === 'indopak' }"
                 @click="setScript('indopak')"
               >
-                IndoPak
+                {{ t.read.indopak }}
               </button>
             </div>
           </div>
 
           <div class="field-group">
-            <label class="field-label" for="mushaf-font">Calligraphic Font</label>
+            <label class="field-label" for="mushaf-font">{{ t.read.fontLabel }}</label>
             <select
               id="mushaf-font"
               class="select"
               :value="plan.mushafFont"
               @change="updatePlan({ mushafFont: ($event.target as HTMLSelectElement).value as MushafFont })"
             >
-              <option v-for="f in MUSHAF_FONTS" :key="f.id" :value="f.id">
-                {{ f.label }}
+              <option v-for="fId in MUSHAF_FONT_IDS" :key="fId" :value="fId">
+                {{ t.read.fonts[fId] }}
               </option>
             </select>
           </div>
         </div>
 
         <div class="field-group">
-          <span class="field-label">Mushaf Look</span>
+          <span class="field-label">{{ t.read.mushafLookLabel }}</span>
           <div class="row">
             <button
-              v-for="style in MUSHAF_STYLES"
-              :key="style.id"
+              v-for="styleId in MUSHAF_STYLE_IDS"
+              :key="styleId"
               type="button"
               class="btn btn-sm"
-              :class="{ 'btn-primary': plan.mushafStyle === style.id }"
-              @click="setMushafStyle(style.id)"
+              :class="{ 'btn-primary': plan.mushafStyle === styleId }"
+              @click="setMushafStyle(styleId)"
             >
-              {{ style.label }}
+              {{ t.read.styles[styleId] }}
             </button>
           </div>
         </div>
@@ -662,14 +661,14 @@ function markPortionAndContinue() {
     <!-- Loading / Error -->
     <section v-if="loading" class="mushaf-leaf">
       <div class="mushaf-leaf-inner">
-        <p class="muted" style="text-align: center;">Opening Mushaf page…</p>
+        <p class="muted" style="text-align: center;">{{ t.read.openingPage }}</p>
       </div>
     </section>
 
     <section v-else-if="error" class="mushaf-leaf">
       <div class="mushaf-leaf-inner stack" style="align-items: center;">
         <p>{{ error }}</p>
-        <button type="button" class="btn btn-sm" @click="loadCurrentSlice">Retry</button>
+        <button type="button" class="btn btn-sm" @click="loadCurrentSlice">{{ t.read.retry }}</button>
       </div>
     </section>
 
@@ -751,7 +750,7 @@ function markPortionAndContinue() {
             style="margin-top: var(--space-lg);"
           >
             <div class="row-between">
-              <h2>{{ KHATAM_DUA.title }}</h2>
+              <h2>{{ isMl ? KHATAM_DUA_ML.title : KHATAM_DUA.title }}</h2>
               <div class="row">
                 <button
                   v-if="hasDhikrAudio('khatam-dua')"
@@ -760,16 +759,16 @@ function markPortionAndContinue() {
                   :class="{ 'btn-primary': dhikrPlayingId === 'khatam-dua' }"
                   @click="toggleDhikrAudio('khatam-dua')"
                 >
-                  {{ dhikrPlayingId === 'khatam-dua' ? 'Stop' : 'Listen' }}
+                  {{ dhikrPlayingId === 'khatam-dua' ? t.read.stop : t.read.listen }}
                 </button>
-                <span class="badge badge-card">After Sūrah An-Nās</span>
+                <span class="badge badge-card">{{ t.read.afterAnNas }}</span>
               </div>
             </div>
             <p class="arabic-text arabic-text--compact" :class="mushafFontClass">
               {{ KHATAM_DUA.arabic }}
             </p>
-            <p class="muted">{{ KHATAM_DUA.transliteration }}</p>
-            <p>{{ KHATAM_DUA.translation }}</p>
+            <p v-if="!isMl" class="muted">{{ KHATAM_DUA.transliteration }}</p>
+            <p>{{ isMl ? KHATAM_DUA_ML.translation : KHATAM_DUA.translation }}</p>
           </section>
 
           <!-- Traditional Mushaf Page Number Footer -->
@@ -807,10 +806,10 @@ function markPortionAndContinue() {
             :disabled="isPlayingWord"
             @click="replaySelectedWord"
           >
-            {{ isPlayingWord ? 'Playing…' : 'Pronounce' }}
+            {{ isPlayingWord ? t.read.playingWord : t.read.pronounce }}
           </button>
           <button type="button" class="btn btn-sm" @click="selectedWord = null">
-            Close
+            {{ t.read.close }}
           </button>
         </div>
       </div>
@@ -829,11 +828,11 @@ function markPortionAndContinue() {
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="m15 18-6-6 6-6" />
           </svg>
-          <span>Previous</span>
+          <span>{{ t.read.previous }}</span>
         </button>
 
         <button type="button" class="btn btn-primary btn-sm" @click="markPortionAndContinue">
-          Mark {{ rangeInfo.pagesLabel }} Read
+          {{ t.read.markRead(localizedPagesLabel) }}
         </button>
 
         <button
@@ -842,7 +841,7 @@ function markPortionAndContinue() {
           :disabled="endPage >= TOTAL_MUSHAF_PAGES"
           @click="goToPage(Math.min(TOTAL_MUSHAF_PAGES, endPage + 1), pageCount)"
         >
-          <span>Next Page</span>
+          <span>{{ t.read.nextPage }}</span>
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="m9 18 6-6-6-6" />
           </svg>

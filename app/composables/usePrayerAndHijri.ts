@@ -5,6 +5,7 @@ import {
   getActionableFastingReminders,
   getUpcomingSunnahFasts,
 } from '~/utils/sunnahFasting'
+import { useAppLocale } from '~/composables/useAppLocale'
 import type {
   CalculationMethodKey,
   DhikrCategory,
@@ -113,6 +114,7 @@ function formatDuration(ms: number): string {
 
 export function usePrayerAndHijri() {
   loadSettings()
+  const { isMl, locale, t } = useAppLocale()
 
   let ticker: ReturnType<typeof setInterval> | null = null
   onMounted(() => {
@@ -149,12 +151,13 @@ export function usePrayerAndHijri() {
   const prayers = computed<PrayerSlotInfo[]>(() => {
     const pt = prayerTimesObj.value
     const cur = currentPrayerKey.value
+    const labels = t.value.prayers
     const list: Array<{ key: PrayerKey; label: string; time: Date }> = [
-      { key: 'fajr', label: 'Fajr', time: pt.fajr },
-      { key: 'dhuhr', label: 'Dhuhr', time: pt.dhuhr },
-      { key: 'asr', label: 'Asr', time: pt.asr },
-      { key: 'maghrib', label: 'Maghrib', time: pt.maghrib },
-      { key: 'isha', label: 'Isha', time: pt.isha },
+      { key: 'fajr', label: labels.fajr, time: pt.fajr },
+      { key: 'dhuhr', label: labels.dhuhr, time: pt.dhuhr },
+      { key: 'asr', label: labels.asr, time: pt.asr },
+      { key: 'maghrib', label: labels.maghrib, time: pt.maghrib },
+      { key: 'isha', label: labels.isha, time: pt.isha },
     ]
     const nowMs = now.value.getTime()
     return list.map((item) => ({
@@ -168,19 +171,20 @@ export function usePrayerAndHijri() {
   const nextPrayer = computed(() => {
     const pt = prayerTimesObj.value
     const next = pt.nextPrayer(now.value)
+    const labels = t.value.prayers
     const labelMap: Record<string, string> = {
-      [Prayer.Fajr]: 'Fajr',
-      [Prayer.Sunrise]: 'Sunrise',
-      [Prayer.Dhuhr]: 'Dhuhr',
-      [Prayer.Asr]: 'Asr',
-      [Prayer.Maghrib]: 'Maghrib',
-      [Prayer.Isha]: 'Isha',
+      [Prayer.Fajr]: labels.fajr,
+      [Prayer.Sunrise]: isMl.value ? 'സൂര്യോദയം' : 'Sunrise',
+      [Prayer.Dhuhr]: labels.dhuhr,
+      [Prayer.Asr]: labels.asr,
+      [Prayer.Maghrib]: labels.maghrib,
+      [Prayer.Isha]: labels.isha,
     }
     if (next && next !== Prayer.None) {
       const time = pt.timeForPrayer(next)
       if (time) {
         return {
-          label: labelMap[next] || 'Next prayer',
+          label: labelMap[next] || (isMl.value ? 'അടുത്ത നമസ്കാരം' : 'Next prayer'),
           time,
           formattedTime: formatClock(time),
           countdown: formatDuration(time.getTime() - now.value.getTime()),
@@ -194,7 +198,7 @@ export function usePrayerAndHijri() {
     const params = getCalculationParams(settings.value.method, settings.value.madhab)
     const tomorrowPt = new PrayerTimes(coords, tomorrow, params)
     return {
-      label: 'Fajr',
+      label: labels.fajr,
       time: tomorrowPt.fajr,
       formattedTime: formatClock(tomorrowPt.fajr),
       countdown: formatDuration(tomorrowPt.fajr.getTime() - now.value.getTime()),
@@ -220,14 +224,16 @@ export function usePrayerAndHijri() {
 
   const hijri = computed(() => {
     const d = now.value
-    const parts = getHijriParts(d)
+    const parts = getHijriParts(d, locale.value)
     const weekday = d.getDay() // 0 Sun .. 5 Fri
     const notes: string[] = []
-    if (weekday === 5) notes.push('Jumuʿah: Sūrah Al-Kahf')
-    if (parts.month === 9) notes.push('Ramadan')
-    if (parts.month === 12 && parts.day <= 10) notes.push('Blessed 10 days of Dhul-Ḥijjah')
+    if (weekday === 5) notes.push(isMl.value ? 'ജുമുഅ: സൂറത്ത് അൽ-കഹ്ഫ്' : 'Jumuʿah: Sūrah Al-Kahf')
+    if (parts.month === 9) notes.push(isMl.value ? 'റമളാൻ' : 'Ramadan')
+    if (parts.month === 12 && parts.day <= 10) {
+      notes.push(isMl.value ? 'ദുൽഹിജ്ജയിലെ അനുഗ്രഹീത 10 ദിനങ്ങൾ' : 'Blessed 10 days of Dhul-Ḥijjah')
+    }
     if (parts.day >= 13 && parts.day <= 15 && !(parts.month === 12 && parts.day === 13)) {
-      notes.push('Ayyām al-Bīḍ (White Days)')
+      notes.push(isMl.value ? 'അയ്യാമുൽ ബീള് (വെളുത്ത ദിനങ്ങൾ)' : 'Ayyām al-Bīḍ (White Days)')
     }
 
     return {
@@ -240,10 +246,10 @@ export function usePrayerAndHijri() {
   })
 
   const fastingReminders = computed(() =>
-    getActionableFastingReminders(now.value, tomorrowFajrFormatted.value)
+    getActionableFastingReminders(now.value, tomorrowFajrFormatted.value, locale.value)
   )
 
-  const upcomingFasts = computed(() => getUpcomingSunnahFasts(now.value, 14))
+  const upcomingFasts = computed(() => getUpcomingSunnahFasts(now.value, 14, locale.value))
 
   function updateSettings(patch: Partial<PrayerSettings>) {
     settings.value = { ...settings.value, ...patch }
@@ -261,7 +267,9 @@ export function usePrayerAndHijri() {
 
   function detectLocation() {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      locationError.value = 'Location is unavailable in this browser. Pick a nearby city instead.'
+      locationError.value = isMl.value
+        ? 'ഈ ബ്രൗസറിൽ ലൊക്കേഷൻ ലഭ്യമല്ല. അടുത്തുള്ള നഗരം തിരഞ്ഞെടുക്കുക.'
+        : 'Location is unavailable in this browser. Pick a nearby city instead.'
       return
     }
     locating.value = true
@@ -284,7 +292,9 @@ export function usePrayerAndHijri() {
         locating.value = false
       },
       () => {
-        locationError.value = 'Location permission was declined. Choose a city from the list.'
+        locationError.value = isMl.value
+          ? 'ലൊക്കേഷൻ അനുമതി നിരസിച്ചു. പട്ടികയിൽ നിന്ന് ഒരു നഗരം തിരഞ്ഞെടുക്കുക.'
+          : 'Location permission was declined. Choose a city from the list.'
         locating.value = false
       },
       { enableHighAccuracy: false, timeout: 8000 }

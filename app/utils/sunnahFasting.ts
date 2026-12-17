@@ -16,7 +16,7 @@ export interface FastingReminder {
   hijriLabel: string
 }
 
-const HIJRI_MONTH_NAMES = [
+const HIJRI_MONTH_NAMES_EN = [
   'Muharram',
   'Safar',
   'Rabiʿ al-Awwal',
@@ -29,6 +29,37 @@ const HIJRI_MONTH_NAMES = [
   'Shawwal',
   'Dhul-Qaʿdah',
   'Dhul-Hijjah',
+] as const
+
+const HIJRI_MONTH_NAMES_ML = [
+  'മുഹർറം',
+  'സഫർ',
+  'റബീഉൽ അവ്വൽ',
+  'റബീഉൽ ആഖിർ',
+  'ജമാദുൽ അവ്വൽ',
+  'ജമാദുൽ ആഖിർ',
+  'റജബ്',
+  'ശഅ്ബാൻ',
+  'റമളാൻ',
+  'ശവ്വാൽ',
+  'ദുൽഖഅ്ദ',
+  'ദുൽഹിജ്ജ',
+] as const
+
+const WEEKDAY_SHORT_ML = ['ഞായർ', 'തിങ്കൾ', 'ചൊവ്വ', 'ബുധൻ', 'വ്യാഴം', 'വെള്ളി', 'ശനി'] as const
+const GREGORIAN_MONTH_SHORT_ML = [
+  'ജനു',
+  'ഫെബ്രു',
+  'മാർച്ച്',
+  'ഏപ്രിൽ',
+  'മെയ്',
+  'ജൂൺ',
+  'ജൂലൈ',
+  'ഓഗ',
+  'സെപ്റ്റം',
+  'ഒക്ടോ',
+  'നവം',
+  'ഡിസം',
 ] as const
 
 const HIJRI_LOCALES = [
@@ -83,7 +114,9 @@ function gregorianToHijriFallback(date: Date): { day: number; month: number; yea
   }
 }
 
-export function getHijriParts(date: Date): HijriParts {
+export function getHijriParts(date: Date, lang: 'en' | 'ml' = 'en'): HijriParts {
+  const monthNames = lang === 'ml' ? HIJRI_MONTH_NAMES_ML : HIJRI_MONTH_NAMES_EN
+  const eraSuffix = lang === 'ml' ? 'ഹിജ്റ' : 'AH'
   for (const locale of HIJRI_LOCALES) {
     try {
       const fmt = new Intl.DateTimeFormat(locale, {
@@ -111,13 +144,13 @@ export function getHijriParts(date: Date): HijriParts {
         year >= 1300 &&
         year < 1700
       ) {
-        const monthName = HIJRI_MONTH_NAMES[month - 1] || 'Muharram'
+        const monthName = monthNames[month - 1] || monthNames[0]
         return {
           day,
           month,
           year,
           monthName,
-          formatted: `${day} ${monthName} ${year} AH`,
+          formatted: `${day} ${monthName} ${year} ${eraSuffix}`,
         }
       }
     } catch {
@@ -126,13 +159,13 @@ export function getHijriParts(date: Date): HijriParts {
   }
 
   const fallback = gregorianToHijriFallback(date)
-  const monthName = HIJRI_MONTH_NAMES[fallback.month - 1] || 'Muharram'
+  const monthName = monthNames[fallback.month - 1] || monthNames[0]
   return {
     day: fallback.day,
     month: fallback.month,
     year: fallback.year,
     monthName,
-    formatted: `${fallback.day} ${monthName} ${fallback.year} AH`,
+    formatted: `${fallback.day} ${monthName} ${fallback.year} ${eraSuffix}`,
   }
 }
 
@@ -162,10 +195,11 @@ export interface DayFastMatch {
  * Evaluates whether a given calendar date is an authentic Sunnah / Nafl fasting day.
  * Skips Ramadan (obligatory fast) and the 5 prohibited Eid/Tashriq days.
  */
-export function evaluateSunnahFastForDate(date: Date): DayFastMatch[] {
-  const h = getHijriParts(date)
+export function evaluateSunnahFastForDate(date: Date, lang: 'en' | 'ml' = 'en'): DayFastMatch[] {
+  const h = getHijriParts(date, lang)
   if (h.month === 9 || isProhibitedFastDay(h)) return []
 
+  const isMl = lang === 'ml'
   const matches: DayFastMatch[] = []
   const weekday = date.getDay() // 0 Sun, 1 Mon, 4 Thu
 
@@ -173,8 +207,10 @@ export function evaluateSunnahFastForDate(date: Date): DayFastMatch[] {
   if (h.month === 12 && h.day === 9) {
     matches.push({
       id: 'arafah',
-      title: 'Day of ʿArafah (9 Dhul-Ḥijjah)',
-      hadithNote: 'Expiates the sins of the previous year and the coming year (Sahih Muslim 1162).',
+      title: isMl ? 'അറഫ നോമ്പ് (ദുൽഹിജ്ജ 9)' : 'Day of ʿArafah (9 Dhul-Ḥijjah)',
+      hadithNote: isMl
+        ? 'കഴിഞ്ഞ വർഷത്തെയും വരാനിരിക്കുന്ന വർഷത്തെയും പാപങ്ങൾക്ക് പ്രായശ്ചിത്തമാകുന്നു (സ്വഹീഹ് മുസ്‌ലിം 1162).'
+        : 'Expiates the sins of the previous year and the coming year (Sahih Muslim 1162).',
       priority: 100,
     })
   }
@@ -183,15 +219,19 @@ export function evaluateSunnahFastForDate(date: Date): DayFastMatch[] {
   if (h.month === 1 && h.day === 10) {
     matches.push({
       id: 'ashura',
-      title: 'Day of ʿĀshūrāʾ (10 Muḥarram)',
-      hadithNote: 'Expiates the sins of the previous year (Sahih Muslim 1162).',
+      title: isMl ? 'ആശൂറാഅ് നോമ്പ് (മുഹർറം 10)' : 'Day of ʿĀshūrāʾ (10 Muḥarram)',
+      hadithNote: isMl
+        ? 'കഴിഞ്ഞ വർഷത്തെ പാപങ്ങൾക്ക് പ്രായശ്ചിത്തമാകുന്നു (സ്വഹീഹ് മുസ്‌ലിം 1162).'
+        : 'Expiates the sins of the previous year (Sahih Muslim 1162).',
       priority: 95,
     })
   } else if (h.month === 1 && h.day === 9) {
     matches.push({
       id: 'tasua',
-      title: 'Tāsūʿāʾ (9 Muḥarram)',
-      hadithNote: 'Recommended alongside ʿĀshūrāʾ (Sahih Muslim 1134).',
+      title: isMl ? 'താസൂആഅ് നോമ്പ് (മുഹർറം 9)' : 'Tāsūʿāʾ (9 Muḥarram)',
+      hadithNote: isMl
+        ? 'ആശൂറാഇനോടൊപ്പം നോൽക്കാൻ പ്രോത്സാഹിപ്പിക്കപ്പെട്ട നോമ്പ് (സ്വഹീഹ് മുസ്‌ലിം 1134).'
+        : 'Recommended alongside ʿĀshūrāʾ (Sahih Muslim 1134).',
       priority: 90,
     })
   }
@@ -200,18 +240,24 @@ export function evaluateSunnahFastForDate(date: Date): DayFastMatch[] {
   if (h.month === 12 && h.day >= 1 && h.day <= 8) {
     matches.push({
       id: 'dhul-hijjah-9',
-      title: `Blessed Days of Dhul-Ḥijjah (Day ${h.day})`,
-      hadithNote: 'No days are more beloved to Allah for righteous deeds than these ten days (Sahih al-Bukhari 969).',
+      title: isMl
+        ? `ദുൽഹിജ്ജയിലെ അനുഗ്രഹീത ദിനങ്ങൾ (ദിവസം ${h.day})`
+        : `Blessed Days of Dhul-Ḥijjah (Day ${h.day})`,
+      hadithNote: isMl
+        ? 'സൽകർമ്മങ്ങൾ ചെയ്യാൻ ഈ പത്ത് ദിവസങ്ങളെക്കാൾ അല്ലാഹുവിന് പ്രിയങ്കരമായ മറ്റു ദിവസങ്ങളില്ല (സ്വഹീഹ് ബുഖാരി 969).'
+        : 'No days are more beloved to Allah for righteous deeds than these ten days (Sahih al-Bukhari 969).',
       priority: 85,
     })
   }
 
-  // 4. Ayyam al-Bid (White Days: 13th, 14th, 15th — note 13 Dhul-Hijjah already excluded by prohibited check)
+  // 4. Ayyam al-Bid (White Days: 13th, 14th, 15th)
   if (h.day >= 13 && h.day <= 15) {
     matches.push({
       id: `ayyam-al-bid-${h.day}`,
-      title: `Ayyām al-Bīḍ (${h.day} ${h.monthName})`,
-      hadithNote: 'Fasting the 13th, 14th, and 15th of every lunar month is like fasting the entire year (Tirmidhi 761 · Sahih al-Bukhari 1979).',
+      title: isMl ? `അയ്യാമുൽ ബീള് (${h.day} ${h.monthName})` : `Ayyām al-Bīḍ (${h.day} ${h.monthName})`,
+      hadithNote: isMl
+        ? 'എല്ലാ മാസവും 13, 14, 15 ദിവസങ്ങളിൽ നോമ്പനുഷ്ഠിക്കുന്നത് വർഷം മുഴുവൻ നോമ്പനുഷ്ഠിക്കുന്നതിന് തുല്യമാണ് (തിർമിദി 761 · ബുഖാരി 1979).'
+        : 'Fasting the 13th, 14th, and 15th of every lunar month is like fasting the entire year (Tirmidhi 761 · Sahih al-Bukhari 1979).',
       priority: 80,
     })
   }
@@ -220,15 +266,19 @@ export function evaluateSunnahFastForDate(date: Date): DayFastMatch[] {
   if (weekday === 1) {
     matches.push({
       id: 'monday',
-      title: 'Monday Sunnah Fast',
-      hadithNote: 'Deeds are presented on Monday and Thursday, and the Prophet ﷺ loved to be fasting (Tirmidhi 747).',
+      title: isMl ? 'തിങ്കളാഴ്ച സുന്നത്ത് നോമ്പ്' : 'Monday Sunnah Fast',
+      hadithNote: isMl
+        ? 'തിങ്കളും വ്യാഴവും കർമ്മങ്ങൾ സമർപ്പിക്കപ്പെടുന്നു; നോമ്പുകാരനായിരിക്കാൻ നബി ﷺ ഇഷ്ടപ്പെട്ടിരുന്നു (തിർമിദി 747).'
+        : 'Deeds are presented on Monday and Thursday, and the Prophet ﷺ loved to be fasting (Tirmidhi 747).',
       priority: 60,
     })
   } else if (weekday === 4) {
     matches.push({
       id: 'thursday',
-      title: 'Thursday Sunnah Fast',
-      hadithNote: 'Deeds are presented on Monday and Thursday, and the Prophet ﷺ loved to be fasting (Tirmidhi 747).',
+      title: isMl ? 'വ്യാഴാഴ്ച സുന്നത്ത് നോമ്പ്' : 'Thursday Sunnah Fast',
+      hadithNote: isMl
+        ? 'തിങ്കളും വ്യാഴവും കർമ്മങ്ങൾ സമർപ്പിക്കപ്പെടുന്നു; നോമ്പുകാരനായിരിക്കാൻ നബി ﷺ ഇഷ്ടപ്പെട്ടിരുന്നു (തിർമിദി 747).'
+        : 'Deeds are presented on Monday and Thursday, and the Prophet ﷺ loved to be fasting (Tirmidhi 747).',
       priority: 60,
     })
   }
@@ -236,34 +286,33 @@ export function evaluateSunnahFastForDate(date: Date): DayFastMatch[] {
   return matches.sort((a, b) => b.priority - a.priority)
 }
 
-/**
- * Computes actionable reminders for Today:
- * - Priority 1: "Tomorrow" reminders (Sundays for Monday, Wednesdays for Thursday,
- *   day before Ayyam al-Bid / Arafah / Ashura / Dhul-Hijjah) so users can prepare for Suhoor tonight.
- * - Priority 2: "Today" active Sunnah fast if today itself is one.
- * - Priority 3: Seasonal reminder during Shawwal (6 days) or Sha'ban.
- */
 export function getActionableFastingReminders(
   now: Date,
-  tomorrowFajrLabel?: string
+  tomorrowFajrLabel?: string,
+  lang: 'en' | 'ml' = 'en'
 ): FastingReminder[] {
+  const isMl = lang === 'ml'
   const reminders: FastingReminder[] = []
 
   const tomorrow = new Date(now)
   tomorrow.setDate(tomorrow.getDate() + 1)
-  const tomorrowHijri = getHijriParts(tomorrow)
-  const tomorrowFasts = evaluateSunnahFastForDate(tomorrow)
+  const tomorrowHijri = getHijriParts(tomorrow, lang)
+  const tomorrowFasts = evaluateSunnahFastForDate(tomorrow, lang)
 
   if (tomorrowFasts.length > 0) {
     const primary = tomorrowFasts[0]!
     const secondary = tomorrowFasts.length > 1 ? ` + ${tomorrowFasts[1]!.title}` : ''
     const suhoorNote = tomorrowFajrLabel
-      ? `Prepare tonight; Suhoor ends at Fajr (${tomorrowFajrLabel}).`
-      : 'Prepare your intention tonight for Suhoor.'
+      ? isMl
+        ? `ഇന്ന് രാത്രി ഒരുങ്ങുക; അത്താഴം ഫജ്ർ (${tomorrowFajrLabel}) വരെ.`
+        : `Prepare tonight; Suhoor ends at Fajr (${tomorrowFajrLabel}).`
+      : isMl
+        ? 'അത്താഴത്തിനായി ഇന്ന് രാത്രി നിയ്യത്ത് ചെയ്യുക.'
+        : 'Prepare your intention tonight for Suhoor.'
     reminders.push({
       id: `tomorrow-${primary.id}`,
       timing: 'tomorrow',
-      title: `Tomorrow: ${primary.title}${secondary}`,
+      title: `${isMl ? 'നാളെ' : 'Tomorrow'}: ${primary.title}${secondary}`,
       subtitle: suhoorNote,
       hadithNote: primary.hadithNote,
       dateIso: toIsoDate(tomorrow),
@@ -271,15 +320,15 @@ export function getActionableFastingReminders(
     })
   }
 
-  const todayHijri = getHijriParts(now)
-  const todayFasts = evaluateSunnahFastForDate(now)
+  const todayHijri = getHijriParts(now, lang)
+  const todayFasts = evaluateSunnahFastForDate(now, lang)
   if (todayFasts.length > 0) {
     const primary = todayFasts[0]!
     reminders.push({
       id: `today-${primary.id}`,
       timing: 'today',
-      title: `Today: ${primary.title}`,
-      subtitle: 'Sunnah fasting day today.',
+      title: `${isMl ? 'ഇന്ന്' : 'Today'}: ${primary.title}`,
+      subtitle: isMl ? 'ഇന്ന് സുന്നത്ത് നോമ്പ് ദിവസമാണ്.' : 'Sunnah fasting day today.',
       hadithNote: primary.hadithNote,
       dateIso: toIsoDate(now),
       hijriLabel: todayHijri.formatted,
@@ -291,9 +340,11 @@ export function getActionableFastingReminders(
     reminders.push({
       id: 'season-shawwal',
       timing: 'season',
-      title: 'Six Days of Shawwāl',
-      subtitle: 'Fast any six days during Shawwāl for the reward of fasting the whole year.',
-      hadithNote: 'Sahih Muslim 1164.',
+      title: isMl ? 'ശവ്വാലിലെ ആറ് നോമ്പുകൾ' : 'Six Days of Shawwāl',
+      subtitle: isMl
+        ? 'വർഷം മുഴുവൻ നോമ്പനുഷ്ഠിച്ച പ്രതിഫലത്തിനായി ശവ്വാലിൽ ആറ് ദിവസം നോമ്പനുഷ്ഠിക്കുക.'
+        : 'Fast any six days during Shawwāl for the reward of fasting the whole year.',
+      hadithNote: isMl ? 'സ്വഹീഹ് മുസ്‌ലിം 1164.' : 'Sahih Muslim 1164.',
       dateIso: toIsoDate(now),
       hijriLabel: todayHijri.formatted,
     })
@@ -301,9 +352,11 @@ export function getActionableFastingReminders(
     reminders.push({
       id: 'season-shaban',
       timing: 'season',
-      title: 'Blessed Month of Shaʿbān',
-      subtitle: 'The Prophet ﷺ fasted abundantly in Shaʿbān in preparation for Ramadan.',
-      hadithNote: 'Sahih al-Bukhari 1969.',
+      title: isMl ? 'അനുഗ്രഹീതമായ ശഅ്ബാൻ മാസം' : 'Blessed Month of Shaʿbān',
+      subtitle: isMl
+        ? 'റമളാനിന് മുന്നോടിയായി നബി ﷺ ശഅ്ബാനിൽ ധാരാളമായി നോമ്പനുഷ്ഠിച്ചിരുന്നു.'
+        : 'The Prophet ﷺ fasted abundantly in Shaʿbān in preparation for Ramadan.',
+      hadithNote: isMl ? 'സ്വഹീഹ് ബുഖാരി 1969.' : 'Sahih al-Bukhari 1969.',
       dateIso: toIsoDate(now),
       hijriLabel: todayHijri.formatted,
     })
@@ -322,18 +375,27 @@ export interface UpcomingFastDay {
   isToday: boolean
 }
 
-export function getUpcomingSunnahFasts(now: Date, daysAhead = 14): UpcomingFastDay[] {
+export function getUpcomingSunnahFasts(
+  now: Date,
+  daysAhead = 14,
+  lang: 'en' | 'ml' = 'en'
+): UpcomingFastDay[] {
+  const isMl = lang === 'ml'
   const list: UpcomingFastDay[] = []
   for (let offset = 0; offset <= daysAhead; offset++) {
     const d = new Date(now)
     d.setDate(d.getDate() + offset)
-    const fasts = evaluateSunnahFastForDate(d)
+    const fasts = evaluateSunnahFastForDate(d, lang)
     if (!fasts.length) continue
-    const h = getHijriParts(d)
+    const h = getHijriParts(d, lang)
     list.push({
       dateIso: toIsoDate(d),
-      weekdayShort: new Intl.DateTimeFormat('en', { weekday: 'short' }).format(d),
-      gregorianShort: new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' }).format(d),
+      weekdayShort: isMl
+        ? WEEKDAY_SHORT_ML[d.getDay()] || ''
+        : new Intl.DateTimeFormat('en', { weekday: 'short' }).format(d),
+      gregorianShort: isMl
+        ? `${GREGORIAN_MONTH_SHORT_ML[d.getMonth()] || ''} ${d.getDate()}`
+        : new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' }).format(d),
       hijriShort: `${h.day} ${h.monthName}`,
       titles: fasts.map((f) => f.title),
       isToday: offset === 0,

@@ -1,23 +1,28 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useKhatamStore, PACE_PRESETS, TOTAL_MUSHAF_PAGES } from '~/composables/useKhatamStore'
 import { useAnalytics } from '~/composables/useAnalytics'
+import { useAppLocale } from '~/composables/useAppLocale'
 
 const config = useRuntimeConfig()
-const canonicalUrl = `${String(config.public.siteUrl || 'https://daily.thauba.com').replace(/\/$/, '')}/plan`
+const { t, localePath, canonicalFor } = useAppLocale()
+const seoUrls = computed(() => canonicalFor('/plan', String(config.public.siteUrl || 'https://daily.thauba.com')))
 
 useSeoMeta({
-  title: 'Quran Khatam Planner (30-Day & Custom) — Quran Daily',
-  description:
-    'Plan a 30-day, 15-day, 60-day, or custom Quran Khatam anchored to the 5 daily prayers. Track pages per prayer, bookmarks, and completed Khatams offline.',
-  ogTitle: 'Quran Khatam Planner — Quran Daily',
-  ogDescription:
-    'Finish the Quran at your own pace with prayer-anchored daily reading targets (30-day, 15-day, 60-day, or custom).',
-  ogUrl: canonicalUrl,
+  title: () => t.value.seo.planTitle,
+  description: () => t.value.seo.planDesc,
+  ogTitle: () => t.value.seo.planTitle,
+  ogDescription: () => t.value.seo.planDesc,
+  ogUrl: () => seoUrls.value.canonical,
 })
 
 useHead({
-  link: [{ rel: 'canonical', href: canonicalUrl }],
+  link: () => [
+    { rel: 'canonical', href: seoUrls.value.canonical },
+    { rel: 'alternate', hreflang: 'en', href: seoUrls.value.enUrl },
+    { rel: 'alternate', hreflang: 'ml', href: seoUrls.value.mlUrl },
+    { rel: 'alternate', hreflang: 'x-default', href: seoUrls.value.enUrl },
+  ],
 })
 
 const {
@@ -60,9 +65,9 @@ function togglePrayerSplit() {
     <!-- Khatam Pacing Planner -->
     <section class="card stack">
       <div class="heading-block">
-        <h1>Khatam Plan</h1>
+        <h1>{{ t.plan.title }}</h1>
         <p class="muted">
-          Choose a steady rhythm from Al-Fātiḥah to An-Nās. Missed days never punish you; your bookmark simply continues from where you left off.
+          {{ t.plan.subtitle }}
         </p>
       </div>
 
@@ -75,12 +80,12 @@ function togglePrayerSplit() {
           :class="{ 'btn-primary': plan.preset === preset.id }"
           @click="selectPace(preset.id)"
         >
-          {{ preset.label }}
+          {{ t.plan.presets[preset.id] }}
         </button>
       </div>
 
       <div v-if="plan.preset === 'custom'" class="field-group">
-        <label class="field-label" for="custom-pages">Pages per day (1–120)</label>
+        <label class="field-label" for="custom-pages">{{ t.plan.customPagesLabel }}</label>
         <div class="form-inline">
           <input
             id="custom-pages"
@@ -92,16 +97,16 @@ function togglePrayerSplit() {
             style="width: 140px;"
           />
           <button type="button" class="btn btn-sm btn-primary" @click="applyCustomPages">
-            Apply
+            {{ t.plan.apply }}
           </button>
         </div>
       </div>
 
       <div class="card-muted row-between">
         <div class="heading-block">
-          <strong>Split daily target across the 5 prayers</strong>
+          <strong>{{ t.plan.splitTitle }}</strong>
           <p class="muted">
-            Currently {{ plan.pagesPerDay }} pages per day ({{ pagesPerPrayer }} pages around each prayer).
+            {{ t.plan.splitDesc(plan.pagesPerDay, pagesPerPrayer) }}
           </p>
         </div>
         <button
@@ -111,12 +116,12 @@ function togglePrayerSplit() {
           :aria-pressed="plan.splitAcrossPrayers"
           @click="togglePrayerSplit"
         >
-          {{ plan.splitAcrossPrayers ? 'Enabled' : 'Off' }}
+          {{ plan.splitAcrossPrayers ? t.plan.enabled : t.plan.off }}
         </button>
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="bookmark-page">Current Mushaf bookmark (Page 1–604)</label>
+        <label class="field-label" for="bookmark-page">{{ t.plan.bookmarkLabel }}</label>
         <div class="form-inline">
           <input
             id="bookmark-page"
@@ -128,7 +133,7 @@ function togglePrayerSplit() {
             style="width: 160px;"
           />
           <button type="button" class="btn btn-sm" @click="applyBookmark">
-            Move Bookmark
+            {{ t.plan.moveBookmark }}
           </button>
         </div>
       </div>
@@ -137,27 +142,27 @@ function togglePrayerSplit() {
     <!-- Khatam Completion Log -->
     <section class="card stack">
       <div class="row-between">
-        <h2>Khatam Log</h2>
+        <h2>{{ t.plan.logTitle }}</h2>
         <div class="row">
-          <span class="badge num">{{ khatamLog.length }} completed</span>
-          <NuxtLink to="/read?page=604&count=1#dua-khatam" class="btn btn-sm">
-            Duʿāʾ Khatm al-Qurʾān
+          <span class="badge num">{{ t.plan.completedCount(khatamLog.length) }}</span>
+          <NuxtLink :to="localePath('/read?page=604&count=1#dua-khatam')" class="btn btn-sm">
+            {{ t.plan.khatamDuaLink }}
           </NuxtLink>
         </div>
       </div>
 
       <p v-if="!khatamLog.length" class="muted">
-        Your completed Khatams will be recorded here once you reach Sūrah An-Nās (Page 604), where Duʿāʾ Khatm al-Qurʾān awaits.
+        {{ t.plan.emptyLog }}
       </p>
 
       <table v-else class="log-table">
         <thead>
           <tr>
-            <th>Khatam</th>
-            <th>Started</th>
-            <th>Completed</th>
-            <th class="num">Days</th>
-            <th>Pace</th>
+            <th>{{ t.plan.colKhatam }}</th>
+            <th>{{ t.plan.colStarted }}</th>
+            <th>{{ t.plan.colCompleted }}</th>
+            <th class="num">{{ t.plan.colDays }}</th>
+            <th>{{ t.plan.colPace }}</th>
           </tr>
         </thead>
         <tbody>
@@ -166,7 +171,7 @@ function togglePrayerSplit() {
             <td class="num">{{ entry.startedAt }}</td>
             <td class="num">{{ entry.completedAt }}</td>
             <td class="num">{{ entry.totalDays }}</td>
-            <td>{{ entry.preset }}</td>
+            <td>{{ t.plan.presets[entry.preset] || entry.preset }}</td>
           </tr>
         </tbody>
       </table>

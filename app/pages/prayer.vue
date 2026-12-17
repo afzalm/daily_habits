@@ -1,25 +1,30 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useKhatamStore } from '~/composables/useKhatamStore'
 import { usePrayerAndHijri, CITY_PRESETS } from '~/composables/usePrayerAndHijri'
 import { useAnalytics } from '~/composables/useAnalytics'
+import { useAppLocale } from '~/composables/useAppLocale'
 import type { CalculationMethodKey } from '~/types/khatam'
 
 const config = useRuntimeConfig()
-const canonicalUrl = `${String(config.public.siteUrl || 'https://daily.thauba.com').replace(/\/$/, '')}/prayer`
+const { t, canonicalFor } = useAppLocale()
+const seoUrls = computed(() => canonicalFor('/prayer', String(config.public.siteUrl || 'https://daily.thauba.com')))
 
 useSeoMeta({
-  title: 'Prayer Times, Hijri Calendar & Sunnah Fasting — Quran Daily',
-  description:
-    'Check accurate local Islamic prayer times (Fajr, Dhuhr, Asr, Maghrib, Isha), live next-prayer countdown, Hijri calendar date, and upcoming Sunnah fasting days.',
-  ogTitle: 'Prayer Times, Hijri Calendar & Sunnah Fasting — Quran Daily',
-  ogDescription:
-    'Accurate local Salah times, Hijri date, and Monday/Thursday & Ayyām al-Bīḍ Sunnah fasting reminders.',
-  ogUrl: canonicalUrl,
+  title: () => t.value.seo.prayerTitle,
+  description: () => t.value.seo.prayerDesc,
+  ogTitle: () => t.value.seo.prayerTitle,
+  ogDescription: () => t.value.seo.prayerDesc,
+  ogUrl: () => seoUrls.value.canonical,
 })
 
 useHead({
-  link: [{ rel: 'canonical', href: canonicalUrl }],
+  link: () => [
+    { rel: 'canonical', href: seoUrls.value.canonical },
+    { rel: 'alternate', hreflang: 'en', href: seoUrls.value.enUrl },
+    { rel: 'alternate', hreflang: 'ml', href: seoUrls.value.mlUrl },
+    { rel: 'alternate', hreflang: 'x-default', href: seoUrls.value.enUrl },
+  ],
 })
 
 const { plan, updatePlan } = useKhatamStore()
@@ -59,15 +64,15 @@ function onToggleFasting() {
   trackEvent('fasting_reminders_toggled', { enabled: next })
 }
 
-const CALC_METHODS: Array<{ key: CalculationMethodKey; label: string }> = [
-  { key: 'MuslimWorldLeague', label: 'Muslim World League' },
-  { key: 'UmmAlQura', label: 'Umm al-Qura (Makkah)' },
-  { key: 'Karachi', label: 'University of Islamic Sciences, Karachi' },
-  { key: 'Egyptian', label: 'Egyptian General Authority' },
-  { key: 'NorthAmerica', label: 'ISNA (North America)' },
-  { key: 'Dubai', label: 'Dubai' },
-  { key: 'Singapore', label: 'Singapore / MUIS' },
-  { key: 'MoonsightingCommittee', label: 'Moonsighting Committee' },
+const CALC_METHOD_KEYS: CalculationMethodKey[] = [
+  'MuslimWorldLeague',
+  'UmmAlQura',
+  'Karachi',
+  'Egyptian',
+  'NorthAmerica',
+  'Dubai',
+  'Singapore',
+  'MoonsightingCommittee',
 ]
 </script>
 
@@ -77,9 +82,9 @@ const CALC_METHODS: Array<{ key: CalculationMethodKey; label: string }> = [
     <section class="card stack">
       <div class="row-between">
         <div class="heading-block">
-          <h1>Prayer Times</h1>
+          <h1>{{ t.prayer.title }}</h1>
           <p class="muted">
-            {{ settings.cityName }}: Next is {{ nextPrayer.label }} at {{ nextPrayer.formattedTime }} ({{ nextPrayer.countdown }})
+            {{ t.nextPrayerLine(settings.cityName, nextPrayer.label, nextPrayer.formattedTime, nextPrayer.countdown) }}
           </p>
         </div>
         <div class="row" style="gap: var(--space-xs);">
@@ -106,7 +111,7 @@ const CALC_METHODS: Array<{ key: CalculationMethodKey; label: string }> = [
               <circle cx="12" cy="12" r="3" />
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
             </svg>
-            <span>{{ showSettings ? 'Close' : 'Settings' }}</span>
+            <span>{{ showSettings ? t.prayer.close : t.prayer.settings }}</span>
           </button>
         </div>
       </div>
@@ -131,13 +136,13 @@ const CALC_METHODS: Array<{ key: CalculationMethodKey; label: string }> = [
     <section v-if="showSettings" id="prayer-settings-panel" class="card stack">
       <div class="row-between">
         <div class="heading-block">
-          <h2>Prayer Settings</h2>
+          <h2>{{ t.prayer.settingsTitle }}</h2>
           <p class="muted">
-            Saved: <strong>{{ settings.cityName }}</strong> ({{ settings.latitude }}, {{ settings.longitude }}). Calculated offline with zero API calls.
+            {{ t.prayer.savedLocation(settings.cityName, settings.latitude, settings.longitude) }}
           </p>
         </div>
         <button type="button" class="btn btn-sm btn-primary" :disabled="locating" @click="onDetectLocation">
-          {{ locating ? 'Locating…' : settings.cityName.startsWith('My Location') ? 'Update My Location' : 'Use My Location' }}
+          {{ locating ? t.prayer.locating : settings.cityName.startsWith('My Location') ? t.prayer.updateMyLocation : t.prayer.useMyLocation }}
         </button>
       </div>
 
@@ -158,29 +163,29 @@ const CALC_METHODS: Array<{ key: CalculationMethodKey; label: string }> = [
 
       <div class="grid-2">
         <div class="field-group">
-          <label class="field-label" for="calc-method">Calculation Method</label>
+          <label class="field-label" for="calc-method">{{ t.prayer.calcMethodLabel }}</label>
           <select
             id="calc-method"
             class="select"
             :value="settings.method"
             @change="onMethodChange(($event.target as HTMLSelectElement).value as CalculationMethodKey)"
           >
-            <option v-for="m in CALC_METHODS" :key="m.key" :value="m.key">
-              {{ m.label }}
+            <option v-for="mKey in CALC_METHOD_KEYS" :key="mKey" :value="mKey">
+              {{ t.prayer.calcMethods[mKey] }}
             </option>
           </select>
         </div>
 
         <div class="field-group">
-          <label class="field-label" for="asr-madhab">Asr Juristic Method</label>
+          <label class="field-label" for="asr-madhab">{{ t.prayer.asrMadhabLabel }}</label>
           <select
             id="asr-madhab"
             class="select"
             :value="settings.madhab"
             @change="updateSettings({ madhab: ($event.target as HTMLSelectElement).value as 'shafi' | 'hanafi' })"
           >
-            <option value="shafi">Standard (Shafiʿī, Mālikī, Ḥanbalī)</option>
-            <option value="hanafi">Ḥanafī</option>
+            <option value="shafi">{{ t.prayer.madhabShafi }}</option>
+            <option value="hanafi">{{ t.prayer.madhabHanafi }}</option>
           </select>
         </div>
       </div>
@@ -190,9 +195,9 @@ const CALC_METHODS: Array<{ key: CalculationMethodKey; label: string }> = [
     <section class="card stack">
       <div class="row-between">
         <div class="heading-block">
-          <h2>Sunnah &amp; Nafl Fasting Calendar</h2>
+          <h2>{{ t.prayer.fastingTitle }}</h2>
           <p class="muted">
-            Reminds you a day prior on Sundays (for Monday), Wednesdays (for Thursday), the 12th (for Ayyām al-Bīḍ), and major Sunnah days like ʿArafah and ʿĀshūrāʾ.
+            {{ t.prayer.fastingSubtitle }}
           </p>
         </div>
         <button
@@ -202,16 +207,16 @@ const CALC_METHODS: Array<{ key: CalculationMethodKey; label: string }> = [
           :aria-pressed="plan.showFastingReminders"
           @click="onToggleFasting"
         >
-          {{ plan.showFastingReminders ? 'Reminders On' : 'Reminders Off' }}
+          {{ plan.showFastingReminders ? t.prayer.remindersOn : t.prayer.remindersOff }}
         </button>
       </div>
 
       <table v-if="upcomingFasts.length" class="log-table">
         <thead>
           <tr>
-            <th>Date</th>
-            <th>Hijri</th>
-            <th>Sunnah Fast</th>
+            <th>{{ t.prayer.colDate }}</th>
+            <th>{{ t.prayer.colHijri }}</th>
+            <th>{{ t.prayer.colSunnahFast }}</th>
           </tr>
         </thead>
         <tbody>
@@ -219,8 +224,8 @@ const CALC_METHODS: Array<{ key: CalculationMethodKey; label: string }> = [
             <td class="num">
               <div class="log-date-cell">
                 <span class="log-nowrap">{{ day.weekdayShort }}, {{ day.gregorianShort }}</span>
-                <span v-if="day.isTomorrow" class="badge badge-accent">Tomorrow</span>
-                <span v-else-if="day.isToday" class="badge badge-ok">Today</span>
+                <span v-if="day.isTomorrow" class="badge badge-accent">{{ t.prayer.tomorrowBadge }}</span>
+                <span v-else-if="day.isToday" class="badge badge-ok">{{ t.prayer.todayBadge }}</span>
               </div>
             </td>
             <td class="num log-nowrap">{{ day.hijriShort }}</td>
@@ -228,7 +233,7 @@ const CALC_METHODS: Array<{ key: CalculationMethodKey; label: string }> = [
           </tr>
         </tbody>
       </table>
-      <p v-else class="muted">No upcoming Nafl fast days in the next 14 days.</p>
+      <p v-else class="muted">{{ t.prayer.noUpcomingFasts }}</p>
     </section>
   </div>
 </template>

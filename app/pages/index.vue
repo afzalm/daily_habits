@@ -5,23 +5,29 @@ import { usePrayerAndHijri } from '~/composables/usePrayerAndHijri'
 import { useQuranBundle } from '~/composables/useQuranBundle'
 import { useDhikrAudio } from '~/composables/useDhikrAudio'
 import { useAnalytics } from '~/composables/useAnalytics'
+import { useAppLocale } from '~/composables/useAppLocale'
 import { KHATAM_DUA } from '~/data/adhkar'
+import { KHATAM_DUA_ML } from '~/data/adhkar.ml'
 
 const config = useRuntimeConfig()
-const canonicalUrl = `${String(config.public.siteUrl || 'https://daily.thauba.com').replace(/\/$/, '')}/`
+const { isMl, t, localePath, canonicalFor } = useAppLocale()
+const seoUrls = computed(() => canonicalFor('/', String(config.public.siteUrl || 'https://daily.thauba.com')))
 
 useSeoMeta({
-  title: 'Quran Daily — Daily Quran Khatam, Prayer Rhythm & Adhkar',
-  description:
-    'Calm, offline-first Quran Khatam and daily Wird companion with prayer-anchored pacing, Hijri calendar context, and morning, evening, and after-prayer Adhkar.',
-  ogTitle: 'Quran Daily — Daily Quran Khatam, Prayer Rhythm & Adhkar',
-  ogDescription:
-    'Calm, offline-first Quran Khatam and daily Wird companion with prayer-anchored pacing, Hijri calendar context, and daily Adhkar.',
-  ogUrl: canonicalUrl,
+  title: () => t.value.seo.homeTitle,
+  description: () => t.value.seo.homeDesc,
+  ogTitle: () => t.value.seo.homeTitle,
+  ogDescription: () => t.value.seo.homeDesc,
+  ogUrl: () => seoUrls.value.canonical,
 })
 
 useHead({
-  link: [{ rel: 'canonical', href: canonicalUrl }],
+  link: () => [
+    { rel: 'canonical', href: seoUrls.value.canonical },
+    { rel: 'alternate', hreflang: 'en', href: seoUrls.value.enUrl },
+    { rel: 'alternate', hreflang: 'ml', href: seoUrls.value.mlUrl },
+    { rel: 'alternate', hreflang: 'x-default', href: seoUrls.value.enUrl },
+  ],
 })
 
 const {
@@ -53,12 +59,19 @@ onMounted(() => {
 })
 
 const sliceInfo = computed(() => describeRange(todaySliceStart.value, todaySliceEnd.value))
+const sliceJuzLabel = computed(() => {
+  const m = sliceInfo.value.juzLabel.match(/\d+/)
+  return m ? t.value.read.juzLabel(Number(m[0])) : sliceInfo.value.juzLabel
+})
+const slicePagesLabel = computed(() =>
+  t.value.read.pagesRangeLabel(todaySliceStart.value, todaySliceEnd.value)
+)
 
 const dhikrLabel = computed(() => {
-  if (recommendedDhikrCategory.value === 'morning') return 'Morning Adhkār'
-  if (recommendedDhikrCategory.value === 'evening') return 'Evening Adhkār'
-  if (recommendedDhikrCategory.value === 'bedtime') return 'Before Sleep Adhkār'
-  return 'After-Prayer Adhkār'
+  if (recommendedDhikrCategory.value === 'morning') return t.value.home.dhikrMorning
+  if (recommendedDhikrCategory.value === 'evening') return t.value.home.dhikrEvening
+  if (recommendedDhikrCategory.value === 'bedtime') return t.value.home.dhikrBedtime
+  return t.value.home.dhikrAfterPrayer
 })
 
 const dhikrProgress = computed(() => categoryProgress(recommendedDhikrCategory.value))
@@ -92,16 +105,16 @@ function onRecordKhatam() {
     <!-- Khatam Completion Milestone -->
     <section v-if="justCompletedKhatam || pagesCompleted >= TOTAL_MUSHAF_PAGES" class="card-accent stack">
       <div class="row-between">
-        <span class="badge badge-card">Khatam Complete</span>
-        <span class="badge badge-ok num">604 / 604 pages</span>
+        <span class="badge badge-card">{{ t.home.khatamCompleteBadge }}</span>
+        <span class="badge badge-ok num">{{ t.home.pagesOf604(TOTAL_MUSHAF_PAGES, TOTAL_MUSHAF_PAGES) }}</span>
       </div>
-      <h1>Alḥamdulillāh: Khatam Completed</h1>
+      <h1>{{ t.home.khatamCompletedTitle }}</h1>
       <p class="lead">
-        You have reached Sūrah An-Nās. Recite Duʿāʾ Khatm al-Qurʾān and record this completion in your Khatam log.
+        {{ t.home.khatamCompletedLead }}
       </p>
       <div class="card-muted stack">
         <p class="arabic-text arabic-text--compact">{{ KHATAM_DUA.arabic }}</p>
-        <p class="muted">{{ KHATAM_DUA.translation }}</p>
+        <p class="muted">{{ isMl ? KHATAM_DUA_ML.translation : KHATAM_DUA.translation }}</p>
       </div>
       <div class="row">
         <button
@@ -110,10 +123,10 @@ function onRecordKhatam() {
           class="btn"
           @click="toggleDhikrAudio('khatam-dua')"
         >
-          {{ dhikrPlayingId === 'khatam-dua' ? 'Stop Duʿāʾ' : 'Listen to Duʿāʾ' }}
+          {{ dhikrPlayingId === 'khatam-dua' ? t.home.stopDua : t.home.listenDua }}
         </button>
         <button type="button" class="btn btn-mint" @click="onRecordKhatam">
-          Log Khatam &amp; Start Next
+          {{ t.home.logKhatamNext }}
         </button>
       </div>
     </section>
@@ -122,25 +135,25 @@ function onRecordKhatam() {
     <section v-else class="card-accent stack">
       <div class="row-between">
         <div class="row">
-          <span class="badge badge-card">{{ sliceInfo.juzLabel }}</span>
-          <span class="badge badge-card num">{{ sliceInfo.pagesLabel }}</span>
+          <span class="badge badge-card">{{ sliceJuzLabel }}</span>
+          <span class="badge badge-card num">{{ slicePagesLabel }}</span>
           <span v-if="hijri.sunnahNote" class="badge badge-ok">{{ hijri.sunnahNote }}</span>
         </div>
-        <span class="badge badge-card num">{{ progressPercent }}% complete</span>
+        <span class="badge badge-card num">{{ t.home.percentComplete(progressPercent) }}</span>
       </div>
 
       <div class="stack" style="gap: var(--space-xs);">
-        <h1>Daily Tilāwa &amp; Adhkār</h1>
+        <h1>{{ t.home.heroTitle }}</h1>
         <p class="lead">
-          Daily Quran Recitation &amp; Prayers
+          {{ t.home.heroLead }}
         </p>
         <p class="muted" style="color: var(--color-accent-ink); font-weight: 500;">
           <strong>{{ sliceInfo.rangeLabel }}</strong>
           <template v-if="todayRemainingPages > 0">
-            · {{ todayRemainingPages }} of {{ todayTargetPages }} pages left for today’s Khatam target.
+            · {{ t.home.pagesLeftToday(todayRemainingPages, todayTargetPages) }}
           </template>
           <template v-else>
-            · Today’s {{ todayTargetPages }}-page goal is complete. Keep reading at your own pace whenever you wish.
+            · {{ t.home.todayGoalComplete(todayTargetPages) }}
           </template>
         </p>
       </div>
@@ -158,24 +171,24 @@ function onRecordKhatam() {
         </div>
         <div class="row-between">
           <span class="muted num" style="color: var(--color-accent-ink);">
-            {{ pagesCompleted }} / {{ TOTAL_MUSHAF_PAGES }} pages read
+            {{ t.home.pagesReadOfTotal(pagesCompleted, TOTAL_MUSHAF_PAGES) }}
           </span>
           <span v-if="estimatedDaysLeft !== null" class="muted num" style="color: var(--color-accent-ink);">
-            {{ estimatedDaysLeft }} days remaining at current pace
+            {{ t.home.daysRemaining(estimatedDaysLeft) }}
           </span>
-          <span v-else class="muted" style="color: var(--color-accent-ink);">Open pace</span>
+          <span v-else class="muted" style="color: var(--color-accent-ink);">{{ t.home.openPace }}</span>
         </div>
       </div>
 
       <div class="row">
         <NuxtLink
-          :to="`/read?page=${todaySliceStart}&count=1&portion=${todaySliceStart}-${todaySliceEnd}`"
+          :to="localePath(`/read?page=${todaySliceStart}&count=1&portion=${todaySliceStart}-${todaySliceEnd}`)"
           class="btn"
         >
-          Open Today’s Portion
+          {{ t.home.openTodaysPortion }}
         </NuxtLink>
         <button type="button" class="btn btn-mint" @click="completeCurrentSlice">
-          Mark {{ Math.max(1, todaySliceEnd - todaySliceStart + 1) }} {{ todaySliceEnd === todaySliceStart ? 'Page' : 'Pages' }} Done
+          {{ t.home.markPagesDone(Math.max(1, todaySliceEnd - todaySliceStart + 1)) }}
         </button>
       </div>
     </section>
@@ -195,7 +208,7 @@ function onRecordKhatam() {
         <div class="row-between">
           <div class="row">
             <span class="badge" :class="rem.timing === 'tomorrow' ? 'badge-accent' : 'badge-ok'">
-              {{ rem.timing === 'tomorrow' ? 'Prepare Tonight' : rem.timing === 'today' ? 'Fast Today' : 'Sunnah Season' }}
+              {{ rem.timing === 'tomorrow' ? t.home.fastPrepareTonight : rem.timing === 'today' ? t.home.fastToday : t.home.fastSeason }}
             </span>
             <strong>{{ rem.title }}</strong>
           </div>
@@ -210,16 +223,16 @@ function onRecordKhatam() {
     <section class="card stack">
       <div class="row-between">
         <div class="heading-block">
-          <h2>Prayer Rhythm</h2>
+          <h2>{{ t.home.prayerRhythmTitle }}</h2>
           <p class="muted">
-            {{ settings.cityName }}: Next is {{ nextPrayer.label }} at {{ nextPrayer.formattedTime }} ({{ nextPrayer.countdown }})
+            {{ t.nextPrayerLine(settings.cityName, nextPrayer.label, nextPrayer.formattedTime, nextPrayer.countdown) }}
           </p>
         </div>
         <div class="row">
           <span v-if="plan.splitAcrossPrayers" class="badge num">
-            {{ pagesPerPrayer }} pages per prayer
+            {{ t.home.pagesPerPrayer(pagesPerPrayer) }}
           </span>
-          <NuxtLink to="/prayer" class="btn btn-sm">Times &amp; Fasting</NuxtLink>
+          <NuxtLink :to="localePath('/prayer')" class="btn btn-sm">{{ t.home.timesAndFasting }}</NuxtLink>
         </div>
       </div>
 
@@ -239,7 +252,7 @@ function onRecordKhatam() {
           <div class="row-between" style="width: 100%;">
             <strong>{{ slot.label }}</strong>
             <span class="num" style="font-size: var(--text-xs);">
-              {{ todayPrayerSlotsDone.includes(slot.key) ? 'Done' : slot.formattedTime }}
+              {{ todayPrayerSlotsDone.includes(slot.key) ? t.home.done : slot.formattedTime }}
             </span>
           </div>
           <span
@@ -247,14 +260,14 @@ function onRecordKhatam() {
             class="muted num"
             style="font-size: var(--text-xs); color: inherit; opacity: 0.85;"
           >
-            {{ pagesPerPrayer }} {{ pagesPerPrayer === 1 ? 'page' : 'pages' }}
+            {{ t.home.pagesCount(pagesPerPrayer) }}
           </span>
           <span
             v-else
             class="muted"
             style="font-size: var(--text-xs); color: inherit; opacity: 0.85;"
           >
-            {{ slot.isCurrent ? 'Current' : slot.isPassed ? 'Passed' : 'Upcoming' }}
+            {{ slot.isCurrent ? t.home.statusCurrent : slot.isPassed ? t.home.statusPassed : t.home.statusUpcoming }}
           </span>
         </button>
       </div>
@@ -265,37 +278,37 @@ function onRecordKhatam() {
       <section class="card-hill stack">
         <div class="row-between">
           <h3>{{ dhikrLabel }}</h3>
-          <span class="badge badge-card num">{{ dhikrProgress.done }} / {{ dhikrProgress.total }} done</span>
+          <span class="badge badge-card num">{{ t.home.doneOfTotal(dhikrProgress.done, dhikrProgress.total) }}</span>
         </div>
         <p class="muted">
-          Surfaced for your current prayer window. Tap through authentic morning, evening, and after-prayer Adhkār offline.
+          {{ t.home.dhikrCardDesc }}
         </p>
         <div class="row">
-          <NuxtLink :to="`/dhikr?tab=${recommendedDhikrCategory}`" class="btn btn-primary btn-sm">
-            Open {{ dhikrLabel }}
+          <NuxtLink :to="localePath(`/dhikr?tab=${recommendedDhikrCategory}`)" class="btn btn-primary btn-sm">
+            {{ t.home.openDhikr(dhikrLabel) }}
           </NuxtLink>
           <NuxtLink
-            :to="recommendedDhikrCategory === 'after-prayer' ? '/dhikr?tab=morning' : '/dhikr?tab=after-prayer'"
+            :to="localePath(recommendedDhikrCategory === 'after-prayer' ? '/dhikr?tab=morning' : '/dhikr?tab=after-prayer')"
             class="btn btn-sm"
           >
-            {{ recommendedDhikrCategory === 'after-prayer' ? 'Morning Adhkār' : 'After Prayer' }}
+            {{ recommendedDhikrCategory === 'after-prayer' ? t.home.morningAdhkar : t.home.afterPrayer }}
           </NuxtLink>
         </div>
       </section>
 
       <section class="card-sugar stack">
         <div class="row-between">
-          <h3>Frequent Surahs</h3>
-          <span class="badge badge-card">Offline Mushaf</span>
+          <h3>{{ t.home.frequentSurahs }}</h3>
+          <span class="badge badge-card">{{ t.home.offlineMushaf }}</span>
         </div>
         <p class="muted">
-          Pre-bundled from Quran Foundation for instant reading with zero network requests.
+          {{ t.home.frequentSurahsDesc }}
         </p>
         <div class="row">
           <NuxtLink
             v-for="surah in popularSurahs"
             :key="surah.id"
-            :to="`/read?page=${surah.pages[0]}&count=2`"
+            :to="localePath(`/read?page=${surah.pages[0]}&count=1`)"
             class="btn btn-sm"
           >
             {{ surah.nameSimple }}
@@ -309,18 +322,18 @@ function onRecordKhatam() {
       <div class="summary-stats">
         <div>
           <div class="stat-value num">{{ todayDonePages }}</div>
-          <div class="stat-label">Pages read today</div>
+          <div class="stat-label">{{ t.home.statPagesToday }}</div>
         </div>
         <div>
           <div class="stat-value num">{{ plan.currentPage <= TOTAL_MUSHAF_PAGES ? plan.currentPage : TOTAL_MUSHAF_PAGES }}</div>
-          <div class="stat-label">Current Mushaf page</div>
+          <div class="stat-label">{{ t.home.statCurrentPage }}</div>
         </div>
         <div>
           <div class="stat-value num">{{ todayPrayerSlotsDone.length }} / 5</div>
-          <div class="stat-label">Prayer portions checked</div>
+          <div class="stat-label">{{ t.home.statPrayersChecked }}</div>
         </div>
       </div>
-      <NuxtLink to="/plan" class="btn btn-sm">Adjust Khatam Plan</NuxtLink>
+      <NuxtLink :to="localePath('/plan')" class="btn btn-sm">{{ t.home.adjustKhatamPlan }}</NuxtLink>
     </section>
   </div>
 </template>

@@ -2,29 +2,35 @@
 import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ADHKAR_ITEMS, KHATAM_DUA } from '~/data/adhkar'
+import { ADHKAR_ML, KHATAM_DUA_ML } from '~/data/adhkar.ml'
 import { useKhatamStore } from '~/composables/useKhatamStore'
 import { usePrayerAndHijri } from '~/composables/usePrayerAndHijri'
 import { useDhikrAudio } from '~/composables/useDhikrAudio'
 import { useAnalytics } from '~/composables/useAnalytics'
+import { useAppLocale } from '~/composables/useAppLocale'
 import type { DhikrCategory } from '~/types/khatam'
 
 const route = useRoute()
 const router = useRouter()
 const config = useRuntimeConfig()
-const canonicalUrl = `${String(config.public.siteUrl || 'https://daily.thauba.com').replace(/\/$/, '')}/dhikr`
+const { isMl, t, localePath, canonicalFor } = useAppLocale()
+const seoUrls = computed(() => canonicalFor('/dhikr', String(config.public.siteUrl || 'https://daily.thauba.com')))
 
 useSeoMeta({
-  title: 'Daily Adhkār & Hisn al-Muslim Audio — Quran Daily',
-  description:
-    'Recite and listen to authentic morning Adhkār, evening Adhkār, after-prayer Dhikr, and Khatam Duā with Arabic text, transliteration, English translation, Hadith references, and Play All audio.',
-  ogTitle: 'Daily Adhkār & Hisn al-Muslim Audio — Quran Daily',
-  ogDescription:
-    'Authentic morning, evening, and after-prayer Adhkār with HD audio, Play All mode, tap counters, and verified Hadith references.',
-  ogUrl: canonicalUrl,
+  title: () => t.value.seo.dhikrTitle,
+  description: () => t.value.seo.dhikrDesc,
+  ogTitle: () => t.value.seo.dhikrTitle,
+  ogDescription: () => t.value.seo.dhikrDesc,
+  ogUrl: () => seoUrls.value.canonical,
 })
 
 useHead({
-  link: [{ rel: 'canonical', href: canonicalUrl }],
+  link: () => [
+    { rel: 'canonical', href: seoUrls.value.canonical },
+    { rel: 'alternate', hreflang: 'en', href: seoUrls.value.enUrl },
+    { rel: 'alternate', hreflang: 'ml', href: seoUrls.value.mlUrl },
+    { rel: 'alternate', hreflang: 'x-default', href: seoUrls.value.enUrl },
+  ],
 })
 
 const { plan, updatePlan, getDhikrCount, incrementDhikr, resetDhikrCategory, categoryProgress } = useKhatamStore()
@@ -78,15 +84,27 @@ function startPlayAll(fromStart = false) {
   )
 }
 
-const TABS: Array<{ id: DhikrCategory; label: string }> = [
-  { id: 'morning', label: 'Morning (Ṣabāḥ)' },
-  { id: 'evening', label: 'Evening (Masāʾ)' },
-  { id: 'after-prayer', label: 'After Prayer' },
-  { id: 'bedtime', label: 'Before Sleep' },
-  { id: 'sunnah-habits', label: 'Sunnah Habits' },
-]
+const TABS = computed<Array<{ id: DhikrCategory; label: string }>>(() => [
+  { id: 'morning', label: t.value.dhikr.tabs.morning },
+  { id: 'evening', label: t.value.dhikr.tabs.evening },
+  { id: 'after-prayer', label: t.value.dhikr.tabs.afterPrayer },
+  { id: 'bedtime', label: t.value.dhikr.tabs.bedtime },
+  { id: 'sunnah-habits', label: t.value.dhikr.tabs.sunnahHabits },
+])
 
-const VALID_TABS = TABS.map((t) => t.id)
+const VALID_TABS: DhikrCategory[] = ['morning', 'evening', 'after-prayer', 'bedtime', 'sunnah-habits']
+
+function dhikrTitle(item: (typeof ADHKAR_ITEMS)[number]) {
+  return isMl.value ? ADHKAR_ML[item.id]?.title || item.title : item.title
+}
+
+function dhikrTranslation(item: (typeof ADHKAR_ITEMS)[number]) {
+  return isMl.value ? ADHKAR_ML[item.id]?.translation || item.translation : item.translation
+}
+
+function dhikrReference(item: (typeof ADHKAR_ITEMS)[number]) {
+  return isMl.value ? ADHKAR_ML[item.id]?.reference || item.reference : item.reference
+}
 
 function resolveInitialTab(): DhikrCategory {
   const q = String(route.query.tab || '')
@@ -132,13 +150,16 @@ const items = computed(() => {
   if (!q) {
     return ADHKAR_ITEMS.filter((i) => i.category === activeTab.value)
   }
-  return ADHKAR_ITEMS.filter(
-    (i) =>
+  return ADHKAR_ITEMS.filter((i) => {
+    const ml = ADHKAR_ML[i.id]
+    return (
       i.title.toLowerCase().includes(q) ||
       i.translation.toLowerCase().includes(q) ||
       i.transliteration.toLowerCase().includes(q) ||
-      i.reference.toLowerCase().includes(q)
-  )
+      i.reference.toLowerCase().includes(q) ||
+      Boolean(ml && (ml.title.toLowerCase().includes(q) || ml.translation.toLowerCase().includes(q)))
+    )
+  })
 })
 
 const matchesKhatamDua = computed(() => {
@@ -161,9 +182,9 @@ const progress = computed(() => categoryProgress(activeTab.value))
     <section class="card stack">
       <div class="row-between">
         <div class="heading-block">
-          <h1>Daily Adhkār</h1>
+          <h1>{{ t.dhikr.title }}</h1>
           <p class="muted">
-            Tap any card as you recite. Counts reset gently each morning.
+            {{ t.dhikr.subtitle }}
           </p>
         </div>
 
@@ -175,7 +196,7 @@ const progress = computed(() => categoryProgress(activeTab.value))
               class="btn btn-sm btn-mint"
               @click="startPlayAll()"
             >
-              Stop All ({{ currentRepeat }}/{{ currentTarget }})
+              {{ t.dhikr.stopAll(currentRepeat, currentTarget) }}
             </button>
             <template v-else-if="hasResumeCheckpoint && checkpoint">
               <button
@@ -183,14 +204,14 @@ const progress = computed(() => categoryProgress(activeTab.value))
                 class="btn btn-sm btn-primary"
                 @click="startPlayAll(false)"
               >
-                Continue ({{ checkpoint.repeat }}/{{ checkpoint.target }})
+                {{ t.dhikr.continueAll(checkpoint.repeat, checkpoint.target) }}
               </button>
               <button
                 type="button"
                 class="btn btn-sm"
                 @click="startPlayAll(true)"
               >
-                Play from Start
+                {{ t.dhikr.playFromStart }}
               </button>
             </template>
             <button
@@ -199,29 +220,29 @@ const progress = computed(() => categoryProgress(activeTab.value))
               class="btn btn-sm btn-primary"
               @click="startPlayAll(true)"
             >
-              Play All
+              {{ t.dhikr.playAll }}
             </button>
           </template>
-          <button type="button" class="btn btn-sm" aria-label="Decrease Arabic font size" @click="adjustFont(-0.15)">
+          <button type="button" class="btn btn-sm" :aria-label="t.read.decreaseFontAria" @click="adjustFont(-0.15)">
             A-
           </button>
-          <button type="button" class="btn btn-sm" aria-label="Increase Arabic font size" @click="adjustFont(0.15)">
+          <button type="button" class="btn btn-sm" :aria-label="t.read.increaseFontAria" @click="adjustFont(0.15)">
             A+
           </button>
-          <span class="badge badge-ok num">{{ progress.done }} / {{ progress.total }} done</span>
+          <span class="badge badge-ok num">{{ t.home.doneOfTotal(progress.done, progress.total) }}</span>
           <button type="button" class="btn btn-sm" @click="resetDhikrCategory(activeTab)">
-            Reset Set
+            {{ t.dhikr.resetSet }}
           </button>
         </div>
       </div>
 
-      <label class="visually-hidden" for="dhikr-search">Search Adhkār and Duʿāʾ</label>
+      <label class="visually-hidden" for="dhikr-search">{{ t.dhikr.searchLabel }}</label>
       <input
         id="dhikr-search"
         v-model="searchQuery"
         type="search"
         class="input"
-        placeholder="Search Adhkār, Āyat al-Kursī, sleep, or Duʿāʾ Khatm al-Qurʾān…"
+        :placeholder="t.dhikr.searchPlaceholder"
       />
 
       <div v-if="!isSearching" class="segmented" role="tablist" aria-label="Adhkar set">
@@ -245,7 +266,7 @@ const progress = computed(() => categoryProgress(activeTab.value))
     <!-- Searchable Dua Khatm al-Quran match -->
     <section v-if="matchesKhatamDua" class="card-hill stack">
       <div class="row-between">
-        <h2>{{ KHATAM_DUA.title }}</h2>
+        <h2>{{ isMl ? KHATAM_DUA_ML.title : KHATAM_DUA.title }}</h2>
         <div class="row">
           <button
             v-if="hasAudio('khatam-dua')"
@@ -254,16 +275,16 @@ const progress = computed(() => categoryProgress(activeTab.value))
             :class="{ 'btn-primary': playingId === 'khatam-dua' }"
             @click="togglePlay('khatam-dua')"
           >
-            {{ playingId === 'khatam-dua' ? 'Stop' : 'Listen' }}
+            {{ playingId === 'khatam-dua' ? t.read.stop : t.read.listen }}
           </button>
-          <NuxtLink to="/read?page=604&count=1#dua-khatam" class="btn btn-sm btn-primary">
-            Open After Sūrah An-Nās
+          <NuxtLink :to="localePath('/read?page=604&count=1#dua-khatam')" class="btn btn-sm btn-primary">
+            {{ t.dhikr.openAfterAnNas }}
           </NuxtLink>
         </div>
       </div>
       <p class="arabic-text arabic-text--compact">{{ KHATAM_DUA.arabic }}</p>
-      <p class="muted">{{ KHATAM_DUA.transliteration }}</p>
-      <p>{{ KHATAM_DUA.translation }}</p>
+      <p v-if="!isMl" class="muted">{{ KHATAM_DUA.transliteration }}</p>
+      <p>{{ isMl ? KHATAM_DUA_ML.translation : KHATAM_DUA.translation }}</p>
     </section>
 
     <section class="stack">
@@ -280,17 +301,17 @@ const progress = computed(() => categoryProgress(activeTab.value))
       >
         <div class="stack" style="gap: var(--space-xs); flex: 1; min-width: 0;">
           <div class="dhikr-card-head">
-            <strong class="dhikr-card-title">{{ item.title }}</strong>
+            <strong class="dhikr-card-title">{{ dhikrTitle(item) }}</strong>
             <div class="dhikr-card-actions">
               <button
                 v-if="hasAudio(item.id)"
                 type="button"
                 class="btn btn-sm"
                 :class="{ 'btn-primary': playingId === item.id }"
-                :aria-label="playingId === item.id ? `Stop ${item.title}` : `Listen to ${item.title}`"
+                :aria-label="playingId === item.id ? `${t.read.stop} ${dhikrTitle(item)}` : `${t.read.listen} ${dhikrTitle(item)}`"
                 @click.stop="onListenItem(item.id)"
               >
-                {{ playingId === item.id ? 'Stop' : 'Listen' }}
+                {{ playingId === item.id ? t.read.stop : t.read.listen }}
               </button>
               <span class="badge badge-card num">
                 {{ getDhikrCount(item.id) }} / {{ item.targetCount }}
@@ -303,18 +324,18 @@ const progress = computed(() => categoryProgress(activeTab.value))
           <p class="arabic-text" :style="{ fontSize: `${plan.arabicFontRem}rem` }">
             {{ item.arabic }}
           </p>
-          <p class="muted">{{ item.translation }}</p>
+          <p class="muted">{{ dhikrTranslation(item) }}</p>
           <div class="row-between">
-            <span class="stat-label">{{ item.reference }}</span>
+            <span class="stat-label">{{ dhikrReference(item) }}</span>
             <span v-if="getEntry(item.id)?.source !== 'chirp3hd' && getEntry(item.id)?.label" class="stat-label">
-              Voice: {{ getEntry(item.id)?.label }}
+              {{ t.dhikr.voiceLabel(getEntry(item.id)?.label || '') }}
             </span>
           </div>
         </div>
       </div>
 
       <p v-if="!items.length && !matchesKhatamDua" class="card-muted muted">
-        No matching Adhkār found for "{{ searchQuery }}".
+        {{ t.dhikr.noMatches(searchQuery) }}
       </p>
     </section>
   </div>

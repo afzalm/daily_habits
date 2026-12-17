@@ -94,3 +94,11 @@ html[data-theme="dark"] {
   --color-mushaf-madani-ink: var(--color-mushaf-night-ink);
   --color-mushaf-madani-muted: var(--color-mushaf-night-muted);
 }
+
+html[lang="ml"] {
+  --font-display: "Noto Sans Malayalam", "Chillax", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Noto Sans Malayalam", "Chillax", ui-sans-serif, system-ui, sans-serif;
+  --tracking-display: 0;
+  --text-display: clamp(1.65rem, 2.6vw + 0.5rem, 2.45rem);
+  --text-section: clamp(1.3rem, 1.6vw + 0.6rem, 1.75rem);
+}

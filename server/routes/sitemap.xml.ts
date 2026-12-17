@@ -9,6 +9,11 @@ export default defineEventHandler((event) => {
     { loc: `${siteUrl}/dhikr`, changefreq: 'weekly', priority: '0.9' },
     { loc: `${siteUrl}/plan`, changefreq: 'monthly', priority: '0.7' },
     { loc: `${siteUrl}/prayer`, changefreq: 'daily', priority: '0.8' },
+    { loc: `${siteUrl}/ml`, changefreq: 'weekly', priority: '0.9' },
+    { loc: `${siteUrl}/ml/read`, changefreq: 'weekly', priority: '0.8' },
+    { loc: `${siteUrl}/ml/dhikr`, changefreq: 'weekly', priority: '0.8' },
+    { loc: `${siteUrl}/ml/plan`, changefreq: 'monthly', priority: '0.6' },
+    { loc: `${siteUrl}/ml/prayer`, changefreq: 'daily', priority: '0.7' },
   ]
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
