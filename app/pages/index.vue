@@ -209,7 +209,7 @@ function onRecordKhatam() {
     <!-- Prayer-Anchored Daily Rhythm -->
     <section class="card stack">
       <div class="row-between">
-        <div>
+        <div class="heading-block">
           <h2>Prayer Rhythm</h2>
           <p class="muted">
             {{ settings.cityName }}: Next is {{ nextPrayer.label }} at {{ nextPrayer.formattedTime }} ({{ nextPrayer.countdown }})
@@ -229,6 +229,7 @@ function onRecordKhatam() {
           :key="slot.key"
           type="button"
           class="prayer-slot"
+          :aria-pressed="todayPrayerSlotsDone.includes(slot.key)"
           :class="{
             'prayer-slot--done': todayPrayerSlotsDone.includes(slot.key),
             'prayer-slot--current': slot.isCurrent && !todayPrayerSlotsDone.includes(slot.key),
@@ -273,8 +274,11 @@ function onRecordKhatam() {
           <NuxtLink :to="`/dhikr?tab=${recommendedDhikrCategory}`" class="btn btn-primary btn-sm">
             Open {{ dhikrLabel }}
           </NuxtLink>
-          <NuxtLink to="/dhikr?tab=after-prayer" class="btn btn-sm">
-            After Prayer
+          <NuxtLink
+            :to="recommendedDhikrCategory === 'after-prayer' ? '/dhikr?tab=morning' : '/dhikr?tab=after-prayer'"
+            class="btn btn-sm"
+          >
+            {{ recommendedDhikrCategory === 'after-prayer' ? 'Morning Adhkār' : 'After Prayer' }}
           </NuxtLink>
         </div>
       </section>
@@ -302,7 +306,7 @@ function onRecordKhatam() {
 
     <!-- Today Summary Row -->
     <section class="card-muted row-between">
-      <div class="row" style="gap: var(--space-lg);">
+      <div class="summary-stats">
         <div>
           <div class="stat-value num">{{ todayDonePages }}</div>
           <div class="stat-label">Pages read today</div>

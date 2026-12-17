@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, watch, computed } from 'vue'
+import { onMounted, onBeforeUnmount, watch, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useKhatamStore } from '~/composables/useKhatamStore'
 import { usePrayerAndHijri } from '~/composables/usePrayerAndHijri'
@@ -20,9 +20,20 @@ const { trackEvent, trackPageView } = useAnalytics()
 
 const hasActiveAudio = computed(() => Boolean(dhikrPlayingId.value || qariIsPlaying.value))
 
+function onGlobalKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape' && showInstallBanner.value) {
+    dismissBanner()
+  }
+}
+
 onMounted(() => {
   ensureIndexLoaded()
   trackPageView(route.fullPath)
+  window.addEventListener('keydown', onGlobalKeydown)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onGlobalKeydown)
 })
 
 watch(

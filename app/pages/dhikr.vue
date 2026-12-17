@@ -14,12 +14,12 @@ const config = useRuntimeConfig()
 const canonicalUrl = `${String(config.public.siteUrl || 'https://daily.thauba.com').replace(/\/$/, '')}/dhikr`
 
 useSeoMeta({
-  title: 'Morning, Evening & After-Prayer Adhkar — Quran Daily',
+  title: 'Daily Adhkār & Hisn al-Muslim Audio — Quran Daily',
   description:
-    'Authentic morning (Sabah), evening (Masa), after-prayer Adhkar, and Khatam al-Quran Dua with Arabic text, transliteration, and audio.',
-  ogTitle: 'Morning, Evening & After-Prayer Adhkar — Quran Daily',
+    'Recite and listen to authentic morning Adhkār, evening Adhkār, after-prayer Dhikr, and Khatam Duā with Arabic text, transliteration, English translation, Hadith references, and Play All audio.',
+  ogTitle: 'Daily Adhkār & Hisn al-Muslim Audio — Quran Daily',
   ogDescription:
-    'Authentic morning, evening, and after-prayer Adhkar with Arabic text, transliteration, and audio.',
+    'Authentic morning, evening, and after-prayer Adhkār with HD audio, Play All mode, tap counters, and verified Hadith references.',
   ogUrl: canonicalUrl,
 })
 
@@ -27,25 +27,12 @@ useHead({
   link: [{ rel: 'canonical', href: canonicalUrl }],
 })
 
-useSeoMeta({
-  title: 'Daily Adhkār & Hisn al-Muslim Audio — Quran Daily',
-  description:
-    'Recite and listen to authentic morning Adhkār, evening Adhkār, after-prayer Dhikr, and Khatam Duā with Arabic text, transliteration, English translation, Hadith references, and Play All audio.',
-  ogTitle: 'Daily Adhkār & Hisn al-Muslim Audio — Quran Daily',
-  ogDescription:
-    'Authentic morning, evening, and after-prayer Adhkār with HD audio, Play All mode, tap counters, and verified Hadith references.',
-  ogUrl: 'https://daily.thauba.com/dhikr',
-})
-useHead({
-  link: [{ rel: 'canonical', href: 'https://daily.thauba.com/dhikr' }],
-})
-
 const { plan, updatePlan, getDhikrCount, incrementDhikr, resetDhikrCategory, categoryProgress } = useKhatamStore()
 const { recommendedDhikrCategory } = usePrayerAndHijri()
 const { trackEvent } = useAnalytics()
 
 function adjustFont(delta: number) {
-  const next = Math.min(2.6, Math.max(1.35, Number((plan.value.arabicFontRem + delta).toFixed(2))))
+  const next = Math.min(3.2, Math.max(1.5, Number((plan.value.arabicFontRem + delta).toFixed(2))))
   updatePlan({ arabicFontRem: next })
 }
 const {
@@ -173,7 +160,7 @@ const progress = computed(() => categoryProgress(activeTab.value))
   <div class="stack-lg">
     <section class="card stack">
       <div class="row-between">
-        <div>
+        <div class="heading-block">
           <h1>Daily Adhkār</h1>
           <p class="muted">
             Tap any card as you recite. Counts reset gently each morning.
@@ -292,9 +279,9 @@ const progress = computed(() => categoryProgress(activeTab.value))
         @keydown.space.prevent="onDhikrTap(item.id, item.targetCount)"
       >
         <div class="stack" style="gap: var(--space-xs); flex: 1; min-width: 0;">
-          <div class="row-between">
-            <strong>{{ item.title }}</strong>
-            <div class="row">
+          <div class="dhikr-card-head">
+            <strong class="dhikr-card-title">{{ item.title }}</strong>
+            <div class="dhikr-card-actions">
               <button
                 v-if="hasAudio(item.id)"
                 type="button"
@@ -313,7 +300,7 @@ const progress = computed(() => categoryProgress(activeTab.value))
           <p v-if="item.bismillah" class="bismillah" dir="rtl">
             بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
           </p>
-          <p class="arabic-text arabic-text--compact" :style="{ fontSize: `${Math.max(1.25, plan.arabicFontRem - 0.25)}rem` }">
+          <p class="arabic-text" :style="{ fontSize: `${plan.arabicFontRem}rem` }">
             {{ item.arabic }}
           </p>
           <p class="muted">{{ item.translation }}</p>

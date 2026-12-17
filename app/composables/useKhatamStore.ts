@@ -47,7 +47,7 @@ function defaultPlan(): KhatamPlan {
     readingMode: 'calm',
     reciterId: 'Husary_128kbps',
     theme: 'light',
-    arabicFontRem: 1.85,
+    arabicFontRem: 2.15,
     script: 'uthmani',
     mushafStyle: 'madani',
     mushafFont: 'scheherazade',

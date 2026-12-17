@@ -9,12 +9,12 @@ const config = useRuntimeConfig()
 const canonicalUrl = `${String(config.public.siteUrl || 'https://daily.thauba.com').replace(/\/$/, '')}/prayer`
 
 useSeoMeta({
-  title: 'Prayer Times & Hijri Calendar — Quran Daily',
+  title: 'Prayer Times, Hijri Calendar & Sunnah Fasting — Quran Daily',
   description:
-    'Daily Salah prayer times, Hijri date, and upcoming Sunnah fasting days anchored to your Quran reading schedule.',
-  ogTitle: 'Prayer Times & Hijri Calendar — Quran Daily',
+    'Check accurate local Islamic prayer times (Fajr, Dhuhr, Asr, Maghrib, Isha), live next-prayer countdown, Hijri calendar date, and upcoming Sunnah fasting days.',
+  ogTitle: 'Prayer Times, Hijri Calendar & Sunnah Fasting — Quran Daily',
   ogDescription:
-    'Daily Salah prayer times, Hijri date, and upcoming Sunnah fasting days anchored to your Quran reading schedule.',
+    'Accurate local Salah times, Hijri date, and Monday/Thursday & Ayyām al-Bīḍ Sunnah fasting reminders.',
   ogUrl: canonicalUrl,
 })
 
@@ -37,19 +37,6 @@ const {
 } = usePrayerAndHijri()
 const { trackEvent } = useAnalytics()
 const showSettings = ref(false)
-
-useSeoMeta({
-  title: 'Prayer Times, Hijri Calendar & Sunnah Fasting — Quran Daily',
-  description:
-    'Check accurate local Islamic prayer times (Fajr, Dhuhr, Asr, Maghrib, Isha), live next-prayer countdown, Hijri calendar date, and upcoming Sunnah fasting days.',
-  ogTitle: 'Prayer Times, Hijri Calendar & Sunnah Fasting — Quran Daily',
-  ogDescription:
-    'Accurate local Salah times, Hijri date, and Monday/Thursday & Ayyām al-Bīḍ Sunnah fasting reminders.',
-  ogUrl: 'https://daily.thauba.com/prayer',
-})
-useHead({
-  link: [{ rel: 'canonical', href: 'https://daily.thauba.com/prayer' }],
-})
 
 function onDetectLocation() {
   detectLocation()
@@ -89,7 +76,7 @@ const CALC_METHODS: Array<{ key: CalculationMethodKey; label: string }> = [
     <!-- Today's Prayer Schedule -->
     <section class="card stack">
       <div class="row-between">
-        <div>
+        <div class="heading-block">
           <h1>Prayer Times</h1>
           <p class="muted">
             {{ settings.cityName }}: Next is {{ nextPrayer.label }} at {{ nextPrayer.formattedTime }} ({{ nextPrayer.countdown }})
@@ -143,7 +130,7 @@ const CALC_METHODS: Array<{ key: CalculationMethodKey; label: string }> = [
     <!-- Collapsible Prayer Time Location & Calculation Settings -->
     <section v-if="showSettings" id="prayer-settings-panel" class="card stack">
       <div class="row-between">
-        <div>
+        <div class="heading-block">
           <h2>Prayer Settings</h2>
           <p class="muted">
             Saved: <strong>{{ settings.cityName }}</strong> ({{ settings.latitude }}, {{ settings.longitude }}). Calculated offline with zero API calls.
@@ -202,7 +189,7 @@ const CALC_METHODS: Array<{ key: CalculationMethodKey; label: string }> = [
     <!-- Upcoming Sunnah & Nafl Fasting Calendar -->
     <section class="card stack">
       <div class="row-between">
-        <div>
+        <div class="heading-block">
           <h2>Sunnah &amp; Nafl Fasting Calendar</h2>
           <p class="muted">
             Reminds you a day prior on Sundays (for Monday), Wednesdays (for Thursday), the 12th (for Ayyām al-Bīḍ), and major Sunnah days like ʿArafah and ʿĀshūrāʾ.
@@ -212,6 +199,7 @@ const CALC_METHODS: Array<{ key: CalculationMethodKey; label: string }> = [
           type="button"
           class="btn btn-sm"
           :class="{ 'btn-mint': plan.showFastingReminders }"
+          :aria-pressed="plan.showFastingReminders"
           @click="onToggleFasting"
         >
           {{ plan.showFastingReminders ? 'Reminders On' : 'Reminders Off' }}
@@ -229,11 +217,13 @@ const CALC_METHODS: Array<{ key: CalculationMethodKey; label: string }> = [
         <tbody>
           <tr v-for="day in upcomingFasts" :key="day.dateIso">
             <td class="num">
-              {{ day.weekdayShort }}, {{ day.gregorianShort }}
-              <span v-if="day.isTomorrow" class="badge badge-accent" style="margin-left: var(--space-xs);">Tomorrow</span>
-              <span v-else-if="day.isToday" class="badge badge-ok" style="margin-left: var(--space-xs);">Today</span>
+              <div class="log-date-cell">
+                <span class="log-nowrap">{{ day.weekdayShort }}, {{ day.gregorianShort }}</span>
+                <span v-if="day.isTomorrow" class="badge badge-accent">Tomorrow</span>
+                <span v-else-if="day.isToday" class="badge badge-ok">Today</span>
+              </div>
             </td>
-            <td class="num">{{ day.hijriShort }}</td>
+            <td class="num log-nowrap">{{ day.hijriShort }}</td>
             <td>{{ day.titles.join(', ') }}</td>
           </tr>
         </tbody>

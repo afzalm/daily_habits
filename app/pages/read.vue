@@ -23,30 +23,17 @@ const config = useRuntimeConfig()
 const canonicalUrl = `${String(config.public.siteUrl || 'https://daily.thauba.com').replace(/\/$/, '')}/read`
 
 useSeoMeta({
-  title: 'Read Quran Mushaf — Quran Daily',
-  description:
-    'Read your daily Quran Khatam portion in a clean offline-first Mushaf reader with Qari audio recitation and voice-follow tracking.',
-  ogTitle: 'Read Quran Mushaf — Quran Daily',
-  ogDescription:
-    'Read your daily Quran Khatam portion in a clean offline-first Mushaf reader with Qari audio recitation and voice-follow tracking.',
-  ogUrl: canonicalUrl,
-})
-
-useHead({
-  link: [{ rel: 'canonical', href: canonicalUrl }],
-})
-
-useSeoMeta({
   title: 'Read Offline Mushaf — Quran Daily (Uthmani & IndoPak)',
   description:
     'Read the full 604-page Quran offline in Uthmani (Madani Hafs) or IndoPak (Nastaleeq) script with Qari recitation audio and calm paper themes.',
   ogTitle: 'Read Offline Mushaf — Quran Daily',
   ogDescription:
     'Full 604-page offline Quran Mushaf in Uthmani & IndoPak scripts with Qari audio and daily Khatam progress tracking.',
-  ogUrl: 'https://daily.thauba.com/read',
+  ogUrl: canonicalUrl,
 })
+
 useHead({
-  link: [{ rel: 'canonical', href: 'https://daily.thauba.com/read' }],
+  link: [{ rel: 'canonical', href: canonicalUrl }],
 })
 
 const {
@@ -333,7 +320,7 @@ function setMushafStyle(style: MushafStyle) {
 }
 
 function adjustFont(delta: number) {
-  const next = Math.min(2.6, Math.max(1.4, Number((plan.value.arabicFontRem + delta).toFixed(2))))
+  const next = Math.min(3.2, Math.max(1.5, Number((plan.value.arabicFontRem + delta).toFixed(2))))
   updatePlan({ arabicFontRem: next })
 }
 
@@ -402,6 +389,7 @@ function markPortionAndContinue() {
 
 <template>
   <div class="stack">
+    <h1 class="visually-hidden">Read Quran Mushaf</h1>
     <!-- Whisper-Quiet Compact Mushaf Control Strip -->
     <div class="mushaf-toolbar">
       <div class="mushaf-strip">
@@ -415,6 +403,7 @@ function markPortionAndContinue() {
             type="button"
             class="btn btn-sm"
             :class="{ 'btn-mint': activeDrawer === 'jump' }"
+            :aria-expanded="activeDrawer === 'jump'"
             @click="toggleDrawer('jump')"
           >
             Index
@@ -423,6 +412,7 @@ function markPortionAndContinue() {
             type="button"
             class="btn btn-sm"
             :class="{ 'btn-mint': activeDrawer === 'audio' || isPlaying || isListening }"
+            :aria-expanded="activeDrawer === 'audio'"
             @click="toggleDrawer('audio')"
           >
             Audio
@@ -431,6 +421,7 @@ function markPortionAndContinue() {
             type="button"
             class="btn btn-sm"
             :class="{ 'btn-mint': activeDrawer === 'style' }"
+            :aria-expanded="activeDrawer === 'style'"
             @click="toggleDrawer('style')"
           >
             Style
@@ -802,7 +793,10 @@ function markPortionAndContinue() {
           :disabled="endPage >= TOTAL_MUSHAF_PAGES"
           @click="goToPage(Math.min(TOTAL_MUSHAF_PAGES, endPage + 1), pageCount)"
         >
-          Next Page
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+          <span>Next Page</span>
         </button>
 
         <button type="button" class="btn btn-primary btn-sm" @click="markPortionAndContinue">
@@ -815,7 +809,10 @@ function markPortionAndContinue() {
           :disabled="startPage <= 1"
           @click="goToPage(Math.max(1, startPage - pageCount), pageCount)"
         >
-          Previous
+          <span>Previous</span>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
         </button>
       </section>
     </div>

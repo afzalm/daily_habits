@@ -7,12 +7,12 @@ const config = useRuntimeConfig()
 const canonicalUrl = `${String(config.public.siteUrl || 'https://daily.thauba.com').replace(/\/$/, '')}/plan`
 
 useSeoMeta({
-  title: 'Khatam Pace & Schedule Planner — Quran Daily',
+  title: 'Quran Khatam Planner (30-Day & Custom) — Quran Daily',
   description:
-    'Customize your Quran Khatam reading pace, daily page target, prayer-slot rhythm, and bookmark progress.',
-  ogTitle: 'Khatam Pace & Schedule Planner — Quran Daily',
+    'Plan a 30-day, 15-day, 60-day, or custom Quran Khatam anchored to the 5 daily prayers. Track pages per prayer, bookmarks, and completed Khatams offline.',
+  ogTitle: 'Quran Khatam Planner — Quran Daily',
   ogDescription:
-    'Customize your Quran Khatam reading pace, daily page target, prayer-slot rhythm, and bookmark progress.',
+    'Finish the Quran at your own pace with prayer-anchored daily reading targets (30-day, 15-day, 60-day, or custom).',
   ogUrl: canonicalUrl,
 })
 
@@ -32,19 +32,6 @@ const {
 const customPagesInput = ref(plan.value.pagesPerDay)
 const bookmarkInput = ref(Math.min(TOTAL_MUSHAF_PAGES, plan.value.currentPage))
 const { trackEvent } = useAnalytics()
-
-useSeoMeta({
-  title: 'Quran Khatam Planner (30-Day & Custom) — Quran Daily',
-  description:
-    'Plan a 30-day, 15-day, 60-day, or custom Quran Khatam anchored to the 5 daily prayers. Track pages per prayer, bookmarks, and completed Khatams offline.',
-  ogTitle: 'Quran Khatam Planner — Quran Daily',
-  ogDescription:
-    'Finish the Quran at your own pace with prayer-anchored daily reading targets (30-day, 15-day, 60-day, or custom).',
-  ogUrl: 'https://daily.thauba.com/plan',
-})
-useHead({
-  link: [{ rel: 'canonical', href: 'https://daily.thauba.com/plan' }],
-})
 
 function selectPace(id: Parameters<typeof setPacePreset>[0]) {
   setPacePreset(id)
@@ -72,7 +59,7 @@ function togglePrayerSplit() {
   <div class="stack-lg">
     <!-- Khatam Pacing Planner -->
     <section class="card stack">
-      <div>
+      <div class="heading-block">
         <h1>Khatam Plan</h1>
         <p class="muted">
           Choose a steady rhythm from Al-Fātiḥah to An-Nās. Missed days never punish you; your bookmark simply continues from where you left off.
@@ -92,9 +79,9 @@ function togglePrayerSplit() {
         </button>
       </div>
 
-      <div v-if="plan.preset === 'custom'" class="row">
-        <div class="field-group">
-          <label class="field-label" for="custom-pages">Pages per day (1–120)</label>
+      <div v-if="plan.preset === 'custom'" class="field-group">
+        <label class="field-label" for="custom-pages">Pages per day (1–120)</label>
+        <div class="form-inline">
           <input
             id="custom-pages"
             v-model.number="customPagesInput"
@@ -104,14 +91,14 @@ function togglePrayerSplit() {
             class="input"
             style="width: 140px;"
           />
+          <button type="button" class="btn btn-sm btn-primary" @click="applyCustomPages">
+            Apply
+          </button>
         </div>
-        <button type="button" class="btn btn-sm btn-primary" style="margin-top: 20px;" @click="applyCustomPages">
-          Apply
-        </button>
       </div>
 
       <div class="card-muted row-between">
-        <div>
+        <div class="heading-block">
           <strong>Split daily target across the 5 prayers</strong>
           <p class="muted">
             Currently {{ plan.pagesPerDay }} pages per day ({{ pagesPerPrayer }} pages around each prayer).
@@ -121,15 +108,16 @@ function togglePrayerSplit() {
           type="button"
           class="btn btn-sm"
           :class="{ 'btn-mint': plan.splitAcrossPrayers }"
+          :aria-pressed="plan.splitAcrossPrayers"
           @click="togglePrayerSplit"
         >
           {{ plan.splitAcrossPrayers ? 'Enabled' : 'Off' }}
         </button>
       </div>
 
-      <div class="row">
-        <div class="field-group">
-          <label class="field-label" for="bookmark-page">Current Mushaf bookmark (Page 1–604)</label>
+      <div class="field-group">
+        <label class="field-label" for="bookmark-page">Current Mushaf bookmark (Page 1–604)</label>
+        <div class="form-inline">
           <input
             id="bookmark-page"
             v-model.number="bookmarkInput"
@@ -139,10 +127,10 @@ function togglePrayerSplit() {
             class="input"
             style="width: 160px;"
           />
+          <button type="button" class="btn btn-sm" @click="applyBookmark">
+            Move Bookmark
+          </button>
         </div>
-        <button type="button" class="btn btn-sm" style="margin-top: 20px;" @click="applyBookmark">
-          Move Bookmark
-        </button>
       </div>
     </section>
 
