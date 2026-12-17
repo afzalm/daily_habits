@@ -1,0 +1,319 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-17T02:38:00Z",
+  "title": "Design System: Quran Daily",
+  "extensions": {
+    "colorMeta": {
+      "saffron-gold": {
+        "role": "primary",
+        "displayName": "Saffron Gold",
+        "canonical": "oklch(87% 0.175 96)",
+        "tonalRamp": [
+          "oklch(22% 0.05 94)",
+          "oklch(34% 0.09 94)",
+          "oklch(48% 0.13 94)",
+          "oklch(62% 0.155 93)",
+          "oklch(72% 0.16 92)",
+          "oklch(87% 0.175 96)",
+          "oklch(93% 0.11 96)",
+          "oklch(97% 0.04 96)"
+        ]
+      },
+      "saffron-deep": {
+        "role": "primary",
+        "displayName": "Saffron Deep",
+        "canonical": "oklch(72% 0.16 92)",
+        "tonalRamp": [
+          "oklch(20% 0.05 92)",
+          "oklch(32% 0.08 92)",
+          "oklch(45% 0.11 92)",
+          "oklch(58% 0.14 92)",
+          "oklch(72% 0.16 92)",
+          "oklch(82% 0.13 93)",
+          "oklch(91% 0.07 94)",
+          "oklch(96% 0.03 95)"
+        ]
+      },
+      "sage-mint": {
+        "role": "secondary",
+        "displayName": "Sage Mint",
+        "canonical": "oklch(82% 0.15 152)",
+        "tonalRamp": [
+          "oklch(20% 0.05 154)",
+          "oklch(32% 0.08 154)",
+          "oklch(42% 0.1 152)",
+          "oklch(55% 0.12 153)",
+          "oklch(68% 0.135 152)",
+          "oklch(82% 0.15 152)",
+          "oklch(91% 0.08 150)",
+          "oklch(96% 0.03 148)"
+        ]
+      },
+      "sage-mint-deep": {
+        "role": "secondary",
+        "displayName": "Sage Mint Deep",
+        "canonical": "oklch(48% 0.12 155)",
+        "tonalRamp": [
+          "oklch(18% 0.045 155)",
+          "oklch(28% 0.075 155)",
+          "oklch(38% 0.1 155)",
+          "oklch(48% 0.12 155)",
+          "oklch(64% 0.12 155)",
+          "oklch(78% 0.09 154)",
+          "oklch(89% 0.05 152)",
+          "oklch(96% 0.02 150)"
+        ]
+      },
+      "cobalt-focus": {
+        "role": "tertiary",
+        "displayName": "Cobalt Focus",
+        "canonical": "oklch(50% 0.17 250)",
+        "tonalRamp": [
+          "oklch(20% 0.07 250)",
+          "oklch(30% 0.11 250)",
+          "oklch(40% 0.145 250)",
+          "oklch(50% 0.17 250)",
+          "oklch(62% 0.15 250)",
+          "oklch(76% 0.1 248)",
+          "oklch(88% 0.05 245)",
+          "oklch(96% 0.02 245)"
+        ]
+      },
+      "grained-ivory": {
+        "role": "neutral",
+        "displayName": "Grained Ivory",
+        "canonical": "oklch(97% 0.012 95)",
+        "tonalRamp": [
+          "oklch(18% 0.014 255)",
+          "oklch(26% 0.014 255)",
+          "oklch(40% 0.014 95)",
+          "oklch(58% 0.016 95)",
+          "oklch(76% 0.018 95)",
+          "oklch(87% 0.016 95)",
+          "oklch(94.5% 0.018 95)",
+          "oklch(97% 0.012 95)"
+        ]
+      },
+      "card-ivory": {
+        "role": "neutral",
+        "displayName": "Card Ivory",
+        "canonical": "oklch(98.8% 0.007 95)",
+        "tonalRamp": [
+          "oklch(21% 0.014 255)",
+          "oklch(32% 0.014 255)",
+          "oklch(48% 0.014 95)",
+          "oklch(64% 0.014 95)",
+          "oklch(80% 0.012 95)",
+          "oklch(91% 0.012 95)",
+          "oklch(96% 0.01 95)",
+          "oklch(98.8% 0.007 95)"
+        ]
+      },
+      "deep-slate-ink": {
+        "role": "neutral",
+        "displayName": "Deep Slate Ink",
+        "canonical": "oklch(20% 0.014 255)",
+        "tonalRamp": [
+          "oklch(14% 0.014 255)",
+          "oklch(20% 0.014 255)",
+          "oklch(29% 0.014 255)",
+          "oklch(47% 0.014 255)",
+          "oklch(62% 0.012 255)",
+          "oklch(76% 0.01 255)",
+          "oklch(88% 0.008 95)",
+          "oklch(95% 0.008 95)"
+        ]
+      },
+      "meadow-hill": {
+        "role": "secondary",
+        "displayName": "Meadow Hill",
+        "canonical": "oklch(94.5% 0.03 118)",
+        "tonalRamp": [
+          "oklch(20% 0.02 135)",
+          "oklch(28% 0.03 138)",
+          "oklch(42% 0.04 132)",
+          "oklch(58% 0.045 128)",
+          "oklch(72% 0.04 124)",
+          "oklch(84% 0.035 120)",
+          "oklch(91.5% 0.045 135)",
+          "oklch(94.5% 0.03 118)"
+        ]
+      },
+      "sky-sugar": {
+        "role": "secondary",
+        "displayName": "Sky Sugar",
+        "canonical": "oklch(89% 0.035 236)",
+        "tonalRamp": [
+          "oklch(20% 0.025 245)",
+          "oklch(28% 0.03 245)",
+          "oklch(42% 0.04 242)",
+          "oklch(56% 0.045 240)",
+          "oklch(70% 0.045 238)",
+          "oklch(82% 0.04 236)",
+          "oklch(89% 0.035 236)",
+          "oklch(95% 0.018 236)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero and top-level page headings (max-width 24ch)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Major section titles inside cards (max-width 34ch)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Secondary card titles and modal headings (max-width 44ch)."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Primary interface copy, translations, and descriptions."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Form labels, badges, metadata chips, and table headers."
+      },
+      "arabic-mushaf": {
+        "displayName": "Arabic Mushaf",
+        "purpose": "RTL Quran text and Adhkār passages (user-adjustable 1.5rem–3.2rem)."
+      },
+      "malayalam-body": {
+        "displayName": "Malayalam Body",
+        "purpose": "Malayalam edition (/ml) UI and translation copy with zero negative tracking."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card-ambient",
+        "value": "0 1px 2px oklch(20% 0.014 255 / 0.06), 0 12px 28px -14px oklch(20% 0.014 255 / 0.22)",
+        "purpose": "Soft paper lift on topbar, cards, modals, word inspector, and global audio bar."
+      },
+      {
+        "name": "card-stock-edge",
+        "value": "inset 0 0 0 1px oklch(87% 0.016 95), 0 5px 0 0 oklch(83% 0.04 88)",
+        "purpose": "Tactile bottom card-stock edge on secondary buttons."
+      },
+      {
+        "name": "mushaf-leaf",
+        "value": "inset 0 0 28px color-mix(in oklab, oklch(72% 0.06 82) 16%, transparent), 0 2px 6px oklch(20% 0.014 255 / 0.08), 0 18px 36px -18px oklch(20% 0.014 255 / 0.26)",
+        "purpose": "Book-page inner vignette and grounded drop shadow on the Mushaf leaf."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-snap",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Crisp tactile hover/press transitions on card-stock buttons and nav links (120ms)."
+      },
+      {
+        "name": "ease-spring",
+        "value": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+        "purpose": "Playful spring release on primary Saffron Gold buttons."
+      },
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Smooth transform-only progress bar fill (220ms)."
+      }
+    ],
+    "breakpoints": [
+      { "name": "mobile-tight", "value": "40rem" },
+      { "name": "prayer-wrap", "value": "44rem" },
+      { "name": "mobile-nav", "value": "48rem" },
+      { "name": "tablet", "value": "60rem" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Card-Stock Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main Saffron Gold CTA with pressed bottom edge and Deep Slate Ink.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\">Open Today’s Portion</button>",
+      "css": ".ds-btn-primary { --edge: 5px; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 24px; border: 0; border-radius: 16px; font-family: Chillax, ui-rounded, sans-serif; font-size: 0.875rem; font-weight: 600; background: oklch(87% 0.175 96); color: oklch(20% 0.014 255); box-shadow: 0 var(--edge) 0 0 oklch(72% 0.16 92), 2px calc(var(--edge) + 4px) 10px -3px oklch(20% 0.014 255 / 0.3); cursor: pointer; transition: translate 120ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 120ms cubic-bezier(0.34, 1.56, 0.64, 1); } .ds-btn-primary:hover { --edge: 7px; translate: 0 -2px; } .ds-btn-primary:active { --edge: 1px; translate: 0 4px; } .ds-btn-primary:focus-visible { outline: 2px solid oklch(50% 0.17 250); outline-offset: 2px; }"
+    },
+    {
+      "name": "Sage Mint Completion Button",
+      "kind": "button",
+      "refersTo": "button-mint",
+      "description": "Positive completion action and active toggle state.",
+      "html": "<button type=\"button\" class=\"ds-btn-mint\">Mark 4 Pages Done</button>",
+      "css": ".ds-btn-mint { --edge: 5px; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 24px; border: 0; border-radius: 16px; font-family: Chillax, ui-rounded, sans-serif; font-size: 0.875rem; font-weight: 600; background: oklch(82% 0.15 152); color: oklch(20% 0.014 255); box-shadow: inset 0 0 0 1px oklch(48% 0.12 155), 0 var(--edge) 0 0 oklch(48% 0.12 155); cursor: pointer; transition: translate 120ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 120ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-btn-mint:hover { --edge: 7px; translate: 0 -2px; } .ds-btn-mint:active { --edge: 1px; translate: 0 4px; } .ds-btn-mint:focus-visible { outline: 2px solid oklch(50% 0.17 250); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Paper Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Neutral Card Ivory button for secondary actions and navigation.",
+      "html": "<button type=\"button\" class=\"ds-btn-sec\">Times &amp; Fasting</button>",
+      "css": ".ds-btn-sec { --edge: 4px; display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 12px; border: 0; border-radius: 14px; font-family: Chillax, ui-rounded, sans-serif; font-size: 0.8125rem; font-weight: 600; background: oklch(98.8% 0.007 95); color: oklch(20% 0.014 255); box-shadow: inset 0 0 0 1px oklch(87% 0.016 95), 0 var(--edge) 0 0 oklch(83% 0.04 88); cursor: pointer; transition: translate 120ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 120ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-btn-sec:hover { --edge: 5px; translate: 0 -1px; } .ds-btn-sec:active { --edge: 1px; translate: 0 3px; } .ds-btn-sec:focus-visible { outline: 2px solid oklch(50% 0.17 250); outline-offset: 2px; }"
+    },
+    {
+      "name": "Status Badge Pill",
+      "kind": "chip",
+      "refersTo": "badge-pill",
+      "description": "Tabular-numeral pill for Juz, page range, Hijri date, and portion progress.",
+      "html": "<div class=\"ds-chip-row\"><span class=\"ds-badge\">Juz 1</span><span class=\"ds-badge ds-badge-ok\">Portion 1/4</span><span class=\"ds-badge ds-badge-accent\">Fajr in 1h 4m</span></div>",
+      "css": ".ds-chip-row { display: inline-flex; gap: 8px; flex-wrap: wrap; } .ds-badge { display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 999px; font-family: Chillax, ui-rounded, sans-serif; font-size: 0.8125rem; font-weight: 600; font-variant-numeric: tabular-nums; background: oklch(94.5% 0.018 95); color: oklch(29% 0.014 255); border: 1px solid oklch(87% 0.016 95); } .ds-badge-ok { background: oklch(82% 0.15 152); color: oklch(20% 0.014 255); border-color: oklch(48% 0.12 155); } .ds-badge-accent { background: oklch(87% 0.175 96); color: oklch(20% 0.014 255); border-color: oklch(72% 0.16 92); }"
+    },
+    {
+      "name": "Form Input Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Ivory search and numeric field with Cobalt Focus ring.",
+      "html": "<input type=\"search\" class=\"ds-input\" placeholder=\"Search Adhkār, Āyat al-Kursī, or Duʿāʾ…\" />",
+      "css": ".ds-input { width: 100%; max-width: 340px; min-height: 40px; padding: 8px 12px; border-radius: 14px; border: 1px solid oklch(87% 0.016 95); background: oklch(98.8% 0.007 95); color: oklch(20% 0.014 255); font-family: Chillax, ui-rounded, sans-serif; font-size: 0.875rem; transition: border-color 120ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 120ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-input::placeholder { color: oklch(47% 0.014 255); } .ds-input:hover { border-color: oklch(47% 0.014 255); } .ds-input:focus-visible { border-color: oklch(50% 0.17 250); outline: 2px solid oklch(50% 0.17 250 / 0.35); outline-offset: 1px; }"
+    },
+    {
+      "name": "Printed Mushaf Leaf",
+      "kind": "custom",
+      "refersTo": "card-surface",
+      "description": "Signature double-framed Madani paper page with RTL running header and surah cartouche.",
+      "html": "<div class=\"ds-mushaf\"><div class=\"ds-mushaf-inner\"><div class=\"ds-mushaf-head\"><span>الجزء ١</span><span>سورة الفاتحة</span></div><div class=\"ds-mushaf-cartouche\">❖ سورة الفاتحة ❖</div><p class=\"ds-mushaf-text\">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ <span class=\"ds-ayah\">١</span></p></div></div>",
+      "css": ".ds-mushaf { max-width: 440px; padding: 10px; border-radius: 16px; background: oklch(98.2% 0.016 90); border: 1px solid oklch(72% 0.06 82); color: oklch(20% 0.014 255); box-shadow: inset 0 0 24px oklch(72% 0.06 82 / 0.16), 0 12px 24px -14px oklch(20% 0.014 255 / 0.24); } .ds-mushaf-inner { border: 2px solid oklch(72% 0.06 82); border-radius: 8px; padding: 14px 18px; box-shadow: inset 0 0 0 3px oklch(98.2% 0.016 90), inset 0 0 0 4px oklch(72% 0.06 82 / 0.55); } .ds-mushaf-head { display: flex; justify-content: space-between; direction: rtl; font-family: Scheherazade New, serif; font-size: 0.95rem; color: oklch(44% 0.018 75); padding-bottom: 6px; border-bottom: 1px solid oklch(72% 0.06 82 / 0.45); } .ds-mushaf-cartouche { margin: 12px auto 8px; padding: 4px 18px; text-align: center; direction: rtl; border: 1.5px solid oklch(72% 0.06 82); border-radius: 999px; background: oklch(95.2% 0.028 94); font-family: Scheherazade New, serif; font-size: 1.25rem; font-weight: 700; } .ds-mushaf-text { margin: 0; direction: rtl; text-align: center; font-family: Scheherazade New, serif; font-size: 1.75rem; line-height: 2.2; } .ds-ayah { display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; border-radius: 999px; border: 1.5px solid oklch(72% 0.06 82); background: oklch(95.2% 0.028 94); font-size: 0.85rem; vertical-align: middle; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Pocket Mushaf",
+    "overview": "Quran Daily feels like opening a well-kept pocket Mushaf on a quiet desk: warm grained ivory paper, softly rounded card-stock controls that depress gently under the thumb, and book-proportioned Arabic pages centered on one leaf at a time. The visual world borrows tactile warmth from printed books rather than glossy consumer apps, keeping every surface calm enough for Fajr stillness and focused enough for quick five-minute sessions between prayers.\n\nRather than competing with Arabic calligraphy through heavy chrome, gradients, or neon dark themes, the interface lets paper tone and hairline borders organize the page. Controls announce themselves through physical card-stock edges and warm Saffron Gold or Sage Mint accents, then recede the moment the reader enters the Mushaf leaf.",
+    "keyCharacteristics": [
+      "Warm grained-paper canvas (--grain and --fibre SVG noise overlays) across light and dark modes.",
+      "Tactile card-stock buttons with a physical bottom edge (--edge) that lifts on hover and presses flush on tap.",
+      "Book-proportioned single-page Mushaf leaf (720px max width) with traditional double frame, cartouche header, and Arabic-digit ayah rosettes.",
+      "Calm multi-script typography uniting Chillax (English), Noto Sans Malayalam (/ml), and authentic calligraphic Arabic faces (Scheherazade New, UthmanicHafs, IndoPakNastaleeq, Amiri Quran, Noto Naskh Arabic)."
+    ],
+    "rules": [
+      {
+        "name": "The Dark Ink on Gold Rule",
+        "body": "Saffron Gold surfaces (card-accent, btn-primary, badge-accent, prayer-slot--current, active mobile-tab) must always render Deep Slate Ink (--color-accent-ink), even in dark theme, so contrast never drops below WCAG AA.",
+        "section": "colors"
+      },
+      {
+        "name": "The Script-Respectful Tracking Rule",
+        "body": "Tight negative display tracking (-0.025em) applies only to Latin headings; Arabic and Malayalam (html[lang=\"ml\"]) always use 0 letter-spacing so ligatures and vowel marks remain intact.",
+        "section": "typography"
+      },
+      {
+        "name": "The Pressed Edge Rule",
+        "body": "Interactive buttons convey affordance through a crisp bottom card-stock edge (--edge) and vertical press translation—never soft neon glows or zero-offset colored halos.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do preserve the warm grained-paper surfaces (--grain, --color-paper, --color-card) and 1px hairline rules across all new screens and states.",
+      "Do use Deep Slate Ink (--color-accent-ink) on every Saffron Gold surface (--color-accent), in both light and dark modes.",
+      "Do keep tabular numerals (.num) on all prayer times, Hijri dates, page numbers, percentages, and dhikr counters.",
+      "Do respect html[lang=\"ml\"] typography rules (--tracking-display: 0, line-height: 1.3, word-break: keep-all) and Arabic direction: rtl with generous line height (2.35+).",
+      "Do keep prefers-reduced-motion support intact and use transform-only progress bar animations (scaleX)."
+    ],
+    "donts": [
+      "Don't introduce pure #000000 / #ffffff backgrounds, glossy glassmorphism cards, gradient text, or zero-offset neon glow shadows.",
+      "Don't place white text on Saffron Gold (--color-accent) or use negative letter-spacing on Arabic or Malayalam text.",
+      "Don't replace card-stock buttons with flat unstyled links for primary actions, or nest shadowed cards inside shadowed cards (use .card-muted for inner containers).",
+      "Don't clutter the Mushaf reading column beyond 720px or stack multiple Mushaf pages by default when opening today's portion (keep single-page book view with Portion 1/N)."
+    ]
+  }
+}

@@ -132,64 +132,73 @@ function onRecordKhatam() {
     </section>
 
     <!-- Hero: Today's Khatam Portion -->
-    <section v-else class="card-accent stack">
-      <div class="row-between">
-        <div class="row">
-          <span class="badge badge-card">{{ sliceJuzLabel }}</span>
-          <span class="badge badge-card num">{{ slicePagesLabel }}</span>
-          <span v-if="hijri.sunnahNote" class="badge badge-ok">{{ hijri.sunnahNote }}</span>
-        </div>
-        <span class="badge badge-card num">{{ t.home.percentComplete(progressPercent) }}</span>
-      </div>
-
-      <div class="stack" style="gap: var(--space-xs);">
-        <h1>{{ t.home.heroTitle }}</h1>
-        <p class="lead">
-          {{ t.home.heroLead }}
-        </p>
-        <p class="muted" style="color: var(--color-accent-ink); font-weight: 500;">
-          <strong>{{ sliceInfo.rangeLabel }}</strong>
-          <template v-if="todayRemainingPages > 0">
-            · {{ t.home.pagesLeftToday(todayRemainingPages, todayTargetPages) }}
-          </template>
-          <template v-else>
-            · {{ t.home.todayGoalComplete(todayTargetPages) }}
-          </template>
-        </p>
-      </div>
-
-      <div class="stack" style="gap: var(--space-2xs);">
-        <div
-          class="progress-track"
-          role="progressbar"
-          :aria-valuenow="progressPercent"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          aria-label="Overall Khatam progress"
-        >
-          <div class="progress-fill" :style="{ transform: `scaleX(${Math.max(0.01, progressPercent / 100)})` }" />
-        </div>
+    <section v-else class="card hero-khatam">
+      <div class="stack">
         <div class="row-between">
-          <span class="muted num" style="color: var(--color-accent-ink);">
-            {{ t.home.pagesReadOfTotal(pagesCompleted, TOTAL_MUSHAF_PAGES) }}
-          </span>
-          <span v-if="estimatedDaysLeft !== null" class="muted num" style="color: var(--color-accent-ink);">
-            {{ t.home.daysRemaining(estimatedDaysLeft) }}
-          </span>
-          <span v-else class="muted" style="color: var(--color-accent-ink);">{{ t.home.openPace }}</span>
+          <div class="row">
+            <span class="badge badge-accent">{{ sliceJuzLabel }}</span>
+            <span class="badge num">{{ slicePagesLabel }}</span>
+            <span v-if="hijri.sunnahNote" class="badge badge-ok">{{ hijri.sunnahNote }}</span>
+          </div>
+          <span class="badge num">{{ t.home.percentComplete(progressPercent) }}</span>
+        </div>
+
+        <div class="stack" style="gap: var(--space-xs);">
+          <h1>{{ t.home.heroTitle }}</h1>
+          <p class="lead muted">{{ t.home.heroLead }}</p>
+          <p class="muted" style="font-weight: 500; color: var(--color-ink-2);">
+            <strong>{{ sliceInfo.rangeLabel }}</strong>
+            <template v-if="todayRemainingPages > 0">
+              · {{ t.home.pagesLeftToday(todayRemainingPages, todayTargetPages) }}
+            </template>
+            <template v-else>
+              · {{ t.home.todayGoalComplete(todayTargetPages) }}
+            </template>
+          </p>
+        </div>
+
+        <div class="hero-khatam-progress stack" style="gap: var(--space-2xs);">
+          <div
+            class="progress-track"
+            role="progressbar"
+            :aria-valuenow="progressPercent"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-label="Overall Khatam progress"
+          >
+            <div class="progress-fill" :style="{ transform: `scaleX(${Math.max(0.01, progressPercent / 100)})` }" />
+          </div>
+          <div class="row-between">
+            <span class="muted num" style="color: var(--color-accent-ink);">
+              {{ t.home.pagesReadOfTotal(pagesCompleted, TOTAL_MUSHAF_PAGES) }}
+            </span>
+            <span v-if="estimatedDaysLeft !== null" class="muted num" style="color: var(--color-accent-ink);">
+              {{ t.home.daysRemaining(estimatedDaysLeft) }}
+            </span>
+            <span v-else class="muted" style="color: var(--color-accent-ink);">{{ t.home.openPace }}</span>
+          </div>
+        </div>
+
+        <div class="row">
+          <NuxtLink
+            :to="localePath(`/read?page=${todaySliceStart}&count=1&portion=${todaySliceStart}-${todaySliceEnd}`)"
+            class="btn btn-primary"
+          >
+            {{ t.home.openTodaysPortion }}
+          </NuxtLink>
+          <button type="button" class="btn btn-mint" @click="completeCurrentSlice">
+            {{ t.home.markPagesDone(Math.max(1, todaySliceEnd - todaySliceStart + 1)) }}
+          </button>
         </div>
       </div>
 
-      <div class="row">
-        <NuxtLink
-          :to="localePath(`/read?page=${todaySliceStart}&count=1&portion=${todaySliceStart}-${todaySliceEnd}`)"
-          class="btn"
-        >
-          {{ t.home.openTodaysPortion }}
-        </NuxtLink>
-        <button type="button" class="btn btn-mint" @click="completeCurrentSlice">
-          {{ t.home.markPagesDone(Math.max(1, todaySliceEnd - todaySliceStart + 1)) }}
-        </button>
+      <div class="hero-khatam-media-wrap">
+        <div class="hero-khatam-media">
+          <img
+            src="/images/hero-mushaf-tasbeeh.jpg"
+            alt="Open Quran Mushaf beside wooden and amber tasbeeh beads in warm morning light"
+          />
+        </div>
       </div>
     </section>
 
